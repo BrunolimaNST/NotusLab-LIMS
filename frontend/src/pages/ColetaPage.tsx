@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import api from '../services/api';
 import {
   AlertTriangle,
@@ -29,13 +30,9 @@ import {
   Card,
   Alert
 } from '../components/ui';
-import {
-  staggerContainer,
-  staggerItem,
-  modalSpringVariants,
-  bannerSpringVariants,
-  backdropVariants
-} from '../utils/motion';
+
+// Registra o hook useGSAP no core do GSAP
+gsap.registerPlugin(useGSAP);
 
 // Base inicial de amostras na bancada com a máquina de estados completa
 const AMOSTRAS_INICIAIS: AmostraTriagem[] = [
@@ -129,6 +126,11 @@ const ALERTAS_PANICO_INICIAIS: AlertaPanico[] = [
 
 export const ColetaPage: React.FC = () => {
   const navigate = useNavigate();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const tableBodyRef = useRef<HTMLTableSectionElement>(null);
+  const modalRejeicaoRef = useRef<HTMLDivElement>(null);
+  const modalContatoRef = useRef<HTMLDivElement>(null);
+
   const [amostras, setAmostras] = useState<AmostraTriagem[]>(AMOSTRAS_INICIAIS);
   const [filtroStatus, setFiltroStatus] = useState<string>('TODOS');
   const [alertasPanico, setAlertasPanico] = useState<AlertaPanico[]>(ALERTAS_PANICO_INICIAIS);
@@ -174,6 +176,98 @@ export const ColetaPage: React.FC = () => {
     if (filtroStatus === 'TODOS') return amostras;
     return amostras.filter((a) => a.status === filtroStatus);
   }, [amostras, filtroStatus]);
+
+  // =========================================================================
+  // ORQUESTRAÇÃO GSAP (ENTRADAS, CASCATAS E TRANSIÇÕES ORGÂNICAS)
+  // =========================================================================
+
+  // Entrada inicial da página e componentes principais
+  useGSAP(() => {
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+    tl.fromTo(
+      '.gsap-header',
+      { opacity: 0, y: -16 },
+      { opacity: 1, y: 0, duration: 0.5 }
+    );
+
+    if (alertasPanico.length > 0) {
+      tl.fromTo(
+        '.gsap-panic-banner',
+        { opacity: 0, scale: 0.96, y: -12 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'back.out(1.2)' },
+        '-=0.3'
+      );
+    }
+
+    tl.fromTo(
+      '.gsap-metric-card',
+      { opacity: 0, y: 16, scale: 0.98 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out' },
+      '-=0.25'
+    );
+
+    tl.fromTo(
+      '.gsap-bancada-card',
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' },
+      '-=0.2'
+    );
+  }, { scope: containerRef });
+
+  // Cascata suave nas linhas da tabela ao mudar filtros ou amostras
+  useGSAP(() => {
+    if (tableBodyRef.current) {
+      const rows = tableBodyRef.current.querySelectorAll('.gsap-sample-row');
+      if (rows.length > 0) {
+        gsap.fromTo(
+          rows,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.35, stagger: 0.035, ease: 'power2.out' }
+        );
+      }
+    }
+  }, { dependencies: [filtroStatus, amostrasFiltradas], scope: containerRef });
+
+  // Animação orgânica de entrada do Modal de Rejeição
+  useGSAP(() => {
+    if (modalRejeicaoAberto && modalRejeicaoRef.current) {
+      const overlay = modalRejeicaoRef.current;
+      const dialog = overlay.querySelector('.gsap-modal-card');
+      gsap.fromTo(
+        overlay,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, ease: 'power2.out' }
+      );
+      if (dialog) {
+        gsap.fromTo(
+          dialog,
+          { opacity: 0, scale: 0.94, y: 18 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.25)' }
+        );
+      }
+    }
+  }, { dependencies: [modalRejeicaoAberto], scope: containerRef });
+
+  // Animação orgânica de entrada do Modal de Contato Crítico
+  useGSAP(() => {
+    if (modalContatoAberto && modalContatoRef.current) {
+      const overlay = modalContatoRef.current;
+      const dialog = overlay.querySelector('.gsap-modal-card');
+      gsap.fromTo(
+        overlay,
+        { opacity: 0 },
+        { opacity: 1, duration: 0.25, ease: 'power2.out' }
+      );
+      if (dialog) {
+        gsap.fromTo(
+          dialog,
+          { opacity: 0, scale: 0.94, y: 18 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.25)' }
+        );
+      }
+    }
+  }, { dependencies: [modalContatoAberto], scope: containerRef });
 
   // =========================================================================
   // MÁQUINA DE ESTADOS DA AMOSTRA (TRANSIÇÃO OPERACIONAL)
@@ -322,62 +416,62 @@ export const ColetaPage: React.FC = () => {
       setIsSalvandoContato(false);
       setModalContatoAberto(false);
       setFeedbackSucesso(
-        `✅ Contato médico com ${medicoContatado} (${crmMedico}) registrado com sucesso! Protocolo arquivado para rastreabilidade de auditoria hospitalar.`
+        `Contato médico com ${medicoContatado} (${crmMedico}) registrado com sucesso! Protocolo arquivado para rastreabilidade de auditoria hospitalar.`
       );
       setTimeout(() => setFeedbackSucesso(null), 6000);
       setAlertaAtivoParaContato(null);
     }, 600);
   };
 
-  // Renderizador de Badge por Status da Máquina de Estados
+  // Renderizador de Badge por Status da Máquina de Estados (Apple HIG)
   const renderBadgeStatus = (status: StatusAmostra) => {
     switch (status) {
       case 'AGUARDANDO':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100/90 text-slate-700 border border-slate-200/80 text-[11px] font-sans font-medium tracking-wide">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
             <span>Aguardando</span>
           </span>
         );
       case 'EM_TRIAGEM':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-300 text-[10px] font-bold uppercase tracking-wider">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-ping" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-sans font-semibold tracking-wide">
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
             <span>Em Triagem</span>
           </span>
         );
       case 'ACEITA':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-300 text-[10px] font-bold uppercase tracking-wider">
-            <Check className="w-3 h-3 text-teal-600 stroke-[3]" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-sans font-semibold tracking-wide">
+            <Check className="w-3.5 h-3.5 text-teal-600 stroke-[2.5]" />
             <span>Aceita</span>
           </span>
         );
       case 'EM_PROCESSAMENTO':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-300 text-[10px] font-bold uppercase tracking-wider">
-            <Activity className="w-3 h-3 text-purple-600 animate-spin" />
-            <span>Em Processamento</span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-sans font-semibold tracking-wide">
+            <Activity className="w-3.5 h-3.5 text-purple-600 animate-spin" />
+            <span>Processando</span>
           </span>
         );
       case 'CONCLUIDA':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-bold uppercase tracking-wider">
-            <CheckCheck className="w-3.5 h-3.5 text-emerald-700 stroke-[3]" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-sans font-semibold tracking-wide">
+            <CheckCheck className="w-3.5 h-3.5 text-emerald-700 stroke-[2.5]" />
             <span>Concluída</span>
           </span>
         );
       case 'REJEITADA':
       case 'INVALIDADA_RECOLETA':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-300 text-[10px] font-bold uppercase tracking-wider">
-            <AlertTriangle className="w-3 h-3 text-rose-600" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-sans font-semibold tracking-wide">
+            <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
             <span>Rejeitada</span>
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-sans font-medium">
             {status}
           </span>
         );
@@ -385,20 +479,20 @@ export const ColetaPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto w-full">
+    <div ref={containerRef} className="space-y-8 max-w-7xl mx-auto w-full pb-12 font-sans">
 
-      {/* CABEÇALHO */}
-      <div>
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
+      {/* CABEÇALHO ELEGANTE COM RESPIRO VISUAL APPLE HIG */}
+      <div className="gsap-header space-y-2">
+        <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-slate-400">
           <span>Setor Analítico & Bancada</span>
           <span>•</span>
-          <span className="text-secondary font-bold">Triagem & Máquina de Estados</span>
+          <span className="text-secondary font-semibold">Triagem & Máquina de Estados</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-['Outfit'] tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight font-sans">
           Bancada Central & Painel de Amostras
         </h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Gerencie o ciclo de vida analítico dos tubos, valide interferentes pré-analíticos e cumpra protocolos de valores críticos.
+        <p className="text-sm text-slate-500 max-w-3xl leading-relaxed">
+          Gerencie o ciclo de vida analítico dos tubos, valide interferentes pré-analíticos e cumpra protocolos de valores críticos em conformidade com as normas sanitárias vigentes.
         </p>
       </div>
 
@@ -411,83 +505,77 @@ export const ColetaPage: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* 🚨 PAINEL DE SEGURANÇA DE VALORES CRÍTICOS (PÂNICO) NO TOPO */}
+      {/* 🚨 PAINEL DE SEGURANÇA DE VALORES CRÍTICOS (PÂNICO) */}
       {/* ========================================================================= */}
-      <AnimatePresence>
-        {alertasPanico.length > 0 && (
-          <motion.div
-            variants={bannerSpringVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="rounded-3xl border-2 border-rose-500 bg-rose-50/95 shadow-xl shadow-rose-500/15 p-5 sm:p-6 transition-all relative overflow-hidden critical-pulse"
-          >
-            {/* Faixa decorativa lateral */}
-            <div className="absolute left-0 top-0 bottom-0 w-2.5 bg-rose-600" />
+      {alertasPanico.length > 0 && (
+        <div className="gsap-panic-banner rounded-3xl border border-rose-200 bg-rose-50/90 backdrop-blur-xl shadow-xl shadow-rose-950/5 p-6 sm:p-7 relative overflow-hidden">
+          {/* Acento visual sutil */}
+          <div className="absolute left-0 top-0 bottom-0 w-2 bg-rose-500 rounded-l-3xl" />
 
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pl-1 sm:pl-2">
-
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md">
-                  <Zap className="w-6 h-6 animate-bounce" />
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-600 text-white uppercase tracking-wider">
-                      VALOR CRÍTICO / PÂNICO
-                    </span>
-                    <span className="text-xs font-numeric tracking-tight font-bold text-rose-800">
-                      {alertasPanico[0].horaLiberacao}
-                    </span>
-                    <span className="text-xs text-rose-700">
-                      • Comunicação Obrigatória Imediata (RDC 786/2023)
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <strong className="text-base sm:text-lg font-black text-slate-900 font-['Outfit']">
-                      {alertasPanico[0].pacienteNome}
-                    </strong>
-                    <span className="text-xs text-slate-600 font-semibold bg-white px-2 py-0.5 rounded-md border border-rose-200">
-                      {alertasPanico[0].pacienteLeito}
-                    </span>
-                  </div>
-
-                  <p className="text-sm text-slate-800 font-medium">
-                    Exame: <strong className="text-rose-950 font-bold">{alertasPanico[0].exameNome}</strong> | Resultado Crítico:{' '}
-                    <span className="text-base font-black text-rose-700 font-numeric tracking-tight bg-white px-2.5 py-0.5 rounded-lg border border-rose-300 shadow-2xs">
-                      {alertasPanico[0].resultado} {alertasPanico[0].unidade}
-                    </span>{' '}
-                    <span className="text-xs text-slate-500 font-numeric tracking-tight">(VR: {alertasPanico[0].valorReferencia})</span>
-                  </p>
-
-                  <p className="text-xs text-rose-900 font-semibold">
-                    ⚠️ {alertasPanico[0].riscoClinico} • Solicitante: {alertasPanico[0].medicoSolicitante}
-                  </p>
-                </div>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pl-2 sm:pl-3">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-lg shadow-rose-600/25">
+                <Zap className="w-6 h-6 animate-pulse" />
               </div>
 
-              <div className="shrink-0 flex items-center gap-3 pl-2 sm:pl-0">
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="md"
-                  onClick={() => handleAbrirRegistroContato(alertasPanico[0])}
-                  leftIcon={<PhoneCall className="w-4 h-4 animate-pulse" />}
-                  className="shadow-lg shadow-rose-600/30 font-extrabold cursor-pointer"
-                >
-                  Registrar Contato Médico
-                </Button>
-              </div>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-rose-600 text-white uppercase tracking-wider font-sans">
+                    VALOR CRÍTICO / PÂNICO
+                  </span>
+                  <span className="text-xs font-numeric tracking-tight font-bold text-rose-800">
+                    {alertasPanico[0].horaLiberacao}
+                  </span>
+                  <span className="text-xs text-rose-700/90 font-medium">
+                    • Comunicação Obrigatória Imediata (RDC 786/2023)
+                  </span>
+                </div>
 
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <strong className="text-base sm:text-lg font-bold text-slate-900 font-sans">
+                    {alertasPanico[0].pacienteNome}
+                  </strong>
+                  <span className="text-xs text-slate-600 font-medium bg-white/90 backdrop-blur-sm px-2.5 py-0.5 rounded-lg border border-rose-200">
+                    {alertasPanico[0].pacienteLeito}
+                  </span>
+                </div>
+
+                <div className="text-sm text-slate-800 leading-normal flex items-center gap-2 flex-wrap">
+                  <span>Exame: <strong className="text-rose-950 font-semibold">{alertasPanico[0].exameNome}</strong></span>
+                  <span className="text-slate-300">•</span>
+                  <span>Resultado Crítico:</span>
+                  <span className="text-base font-black text-rose-700 font-numeric tracking-tight bg-white px-3 py-0.5 rounded-xl border border-rose-300/80 shadow-xs">
+                    {alertasPanico[0].resultado} {alertasPanico[0].unidade}
+                  </span>
+                  <span className="text-xs text-slate-500 font-numeric tracking-tight">(VR: {alertasPanico[0].valorReferencia})</span>
+                </div>
+
+                <p className="text-xs text-rose-900/90 font-medium">
+                  ⚠️ {alertasPanico[0].riscoClinico} • Solicitante: {alertasPanico[0].medicoSolicitante}
+                </p>
+              </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* CARDS DE MÉTRICAS DA BANCADA COM FEEDBACK TÁTIL & HOVER LIFT */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="shrink-0 flex items-center pl-2 sm:pl-0">
+              <Button
+                type="button"
+                variant="danger"
+                size="md"
+                onClick={() => handleAbrirRegistroContato(alertasPanico[0])}
+                leftIcon={<PhoneCall className="w-4 h-4" />}
+                className="shadow-xl shadow-rose-600/25 font-bold cursor-pointer rounded-2xl"
+              >
+                Registrar Contato Médico
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* CARDS DE MÉTRICAS DA BANCADA COM SOMBRAS DIFUSAS E RESPIRO APPLE HIG */}
+      {/* ========================================================================= */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         {[
           { label: 'Total', valor: metricas.total, cor: 'text-slate-800', rotuloCor: 'text-slate-400' },
           { label: 'Aguardando', valor: metricas.aguardando, cor: 'text-slate-700', rotuloCor: 'text-slate-500' },
@@ -498,10 +586,14 @@ export const ColetaPage: React.FC = () => {
         ].map((m) => (
           <div
             key={m.label}
-            className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs card-lift hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-default"
+            className="gsap-metric-card p-4.5 rounded-2xl bg-white border border-slate-200/70 shadow-xl shadow-black/[0.02] hover:shadow-2xl hover:shadow-black/[0.05] hover:-translate-y-0.5 transition-all duration-300 cursor-default"
           >
-            <span className={`text-[11px] font-bold uppercase tracking-wider block ${m.rotuloCor}`}>{m.label}</span>
-            <span className={`text-xl font-black font-numeric tracking-tight mt-0.5 block ${m.cor}`}>{m.valor}</span>
+            <span className={`text-[11px] font-semibold uppercase tracking-wider block font-sans ${m.rotuloCor}`}>
+              {m.label}
+            </span>
+            <span className={`text-2xl font-black font-numeric tracking-tight mt-1 block ${m.cor}`}>
+              {m.valor}
+            </span>
           </div>
         ))}
       </div>
@@ -509,73 +601,70 @@ export const ColetaPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* TABELA DE AMOSTRAS & MÁQUINA DE ESTADOS */}
       {/* ========================================================================= */}
-      <Card headerAccent="var(--color-primary)">
+      <Card headerAccent="var(--color-primary)" className="gsap-bancada-card shadow-2xl shadow-black/[0.03] border-slate-200/80 rounded-3xl">
 
         {/* Barra de Filtro de Estados */}
-        <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-slate-100 text-primary flex items-center justify-center">
+        <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Microscope className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 font-['Outfit']">
+              <h3 className="text-base font-bold text-slate-900 font-sans tracking-tight">
                 Fluxo da Bancada Analítica
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Acompanhe o estado de processamento de cada tubo no laboratório
               </p>
             </div>
           </div>
 
-          {/* Filtros em Pílulas */}
-          <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1 sm:pb-0">
-            {['TODOS', 'AGUARDANDO', 'EM_TRIAGEM', 'ACEITA', 'EM_PROCESSAMENTO', 'CONCLUIDA', 'REJEITADA'].map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setFiltroStatus(st)}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all whitespace-nowrap cursor-pointer ${filtroStatus === st
-                    ? 'bg-primary text-white shadow-2xs'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-              >
-                {st === 'TODOS' ? 'Todos' : st === 'EM_TRIAGEM' ? 'Em Triagem' : st === 'EM_PROCESSAMENTO' ? 'Processando' : st === 'CONCLUIDA' ? 'Concluídas' : st === 'REJEITADA' ? 'Rejeitadas' : st === 'AGUARDANDO' ? 'Aguardando' : 'Aceitas'}
-              </button>
-            ))}
+          {/* Filtros em Pílulas (Estilo Segmented Control Apple) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-slate-100/80 rounded-2xl text-xs pb-1 sm:pb-1">
+            {['TODOS', 'AGUARDANDO', 'EM_TRIAGEM', 'ACEITA', 'EM_PROCESSAMENTO', 'CONCLUIDA', 'REJEITADA'].map((st) => {
+              const isActive = filtroStatus === st;
+              return (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setFiltroStatus(st)}
+                  className={`px-3.5 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap cursor-pointer select-none font-sans ${isActive
+                      ? 'bg-primary text-white shadow-md shadow-primary/20 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    }`}
+                >
+                  {st === 'TODOS' ? 'Todos' : st === 'EM_TRIAGEM' ? 'Em Triagem' : st === 'EM_PROCESSAMENTO' ? 'Processando' : st === 'CONCLUIDA' ? 'Concluídas' : st === 'REJEITADA' ? 'Rejeitadas' : st === 'AGUARDANDO' ? 'Aguardando' : 'Aceitas'}
+                </button>
+              );
+            })}
           </div>
         </div>
 
+        {/* Tabela de Amostras */}
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-400 uppercase text-[10px] font-bold tracking-wider">
-                <th className="py-3.5 px-4 sm:px-6">Amostra / Tubo</th>
-                <th className="py-3.5 px-4">Paciente & Telefone</th>
-                <th className="py-3.5 px-4">Exames Vinculados</th>
-                <th className="py-3.5 px-4">Status da Amostra</th>
-                <th className="py-3.5 px-4 sm:px-6 text-right">Ação Operacional (Bancada)</th>
+              <tr className="bg-slate-50/70 border-b border-slate-200/80 text-slate-400 uppercase text-[10px] font-bold tracking-wider font-sans">
+                <th className="py-4 px-6">Amostra / Tubo</th>
+                <th className="py-4 px-5">Paciente & Telefone</th>
+                <th className="py-4 px-5">Exames Vinculados</th>
+                <th className="py-4 px-5">Status da Amostra</th>
+                <th className="py-4 px-6 text-right">Ação Operacional (Bancada)</th>
               </tr>
             </thead>
-            <motion.tbody
-              className="divide-y divide-slate-100"
-              variants={staggerContainer(0.06, 0.03)}
-              initial="hidden"
-              animate="show"
-              key={filtroStatus}
-            >
+            <tbody ref={tableBodyRef} className="divide-y divide-slate-100/90 font-sans">
               {amostrasFiltradas.map((amostra) => {
                 const isRejeitada = amostra.status === 'REJEITADA' || amostra.status === 'INVALIDADA_RECOLETA';
                 const isConcluida = amostra.status === 'CONCLUIDA';
 
                 return (
-                  <motion.tr
+                  <tr
                     key={amostra.id}
-                    variants={staggerItem}
-                    className="hover:bg-slate-50/80 transition-colors"
+                    className="gsap-sample-row hover:bg-slate-50/70 transition-colors"
                   >
 
                     {/* Código de Barras e Tubo */}
-                    <td className="py-4 px-4 sm:px-6">
+                    <td className="py-4.5 px-6">
                       <div className="flex items-center gap-3">
                         <span
                           className="w-3.5 h-3.5 rounded-full shrink-0 ring-2 ring-white shadow-xs"
@@ -586,7 +675,7 @@ export const ColetaPage: React.FC = () => {
                           <span className="font-numeric tracking-tight font-bold text-slate-900 text-sm block">
                             {amostra.codigoBarras}
                           </span>
-                          <span className="text-[11px] text-slate-400 block font-numeric tracking-tight">
+                          <span className="text-[11px] text-slate-400 block font-numeric tracking-tight mt-0.5">
                             {amostra.tuboCodigo} • {amostra.dataHoraColeta}
                           </span>
                         </div>
@@ -594,8 +683,8 @@ export const ColetaPage: React.FC = () => {
                     </td>
 
                     {/* Paciente */}
-                    <td className="py-4 px-4">
-                      <strong className="text-slate-900 font-bold block text-sm">
+                    <td className="py-4.5 px-5">
+                      <strong className="text-slate-900 font-medium block text-sm font-sans">
                         {amostra.pacienteNome}
                       </strong>
                       <span className="text-emerald-700 font-numeric tracking-tight text-[11px] font-semibold block mt-0.5">
@@ -604,12 +693,12 @@ export const ColetaPage: React.FC = () => {
                     </td>
 
                     {/* Exames */}
-                    <td className="py-4 px-4">
-                      <div className="flex flex-wrap gap-1 max-w-xs">
+                    <td className="py-4.5 px-5">
+                      <div className="flex flex-wrap gap-1.5 max-w-xs">
                         {amostra.exames.map((ex, i) => (
                           <span
                             key={i}
-                            className="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-medium border border-slate-200"
+                            className="px-2.5 py-0.5 rounded-lg bg-slate-100/90 text-slate-700 text-[11px] font-medium border border-slate-200/60 font-sans"
                           >
                             {ex}
                           </span>
@@ -618,12 +707,12 @@ export const ColetaPage: React.FC = () => {
                     </td>
 
                     {/* Status com Badges Coloridos */}
-                    <td className="py-4 px-4">
+                    <td className="py-4.5 px-5">
                       {renderBadgeStatus(amostra.status)}
                     </td>
 
                     {/* Ações da Máquina de Estados */}
-                    <td className="py-4 px-4 sm:px-6 text-right">
+                    <td className="py-4.5 px-6 text-right">
                       <div className="flex items-center justify-end gap-2">
 
                         {/* Se AGUARDANDO -> Iniciar Triagem */}
@@ -631,7 +720,7 @@ export const ColetaPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleAvancarEstado(amostra, 'EM_TRIAGEM')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-xs transition-all cursor-pointer font-sans"
                           >
                             <Play className="w-3 h-3 fill-current" />
                             <span>Iniciar Triagem</span>
@@ -644,16 +733,16 @@ export const ColetaPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleAvancarEstado(amostra, 'ACEITA')}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs shadow-xs transition-all cursor-pointer font-sans"
                             >
-                              <Check className="w-3.5 h-3.5 stroke-[3]" />
+                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                               <span>Aceitar</span>
                             </button>
 
                             <button
                               type="button"
                               onClick={() => handleAbrirModalRejeicao(amostra)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold text-xs transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/80 font-semibold text-xs transition-all cursor-pointer font-sans"
                             >
                               <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                               <span>Solicitar Recoleta</span>
@@ -667,7 +756,7 @@ export const ColetaPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleAvancarEstado(amostra, 'EM_PROCESSAMENTO')}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs shadow-xs transition-all cursor-pointer font-sans"
                             >
                               <Activity className="w-3.5 h-3.5" />
                               <span>Processar na Bancada</span>
@@ -676,7 +765,7 @@ export const ColetaPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleAbrirModalRejeicao(amostra)}
-                              className="p-1.5 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors"
+                              className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors"
                               title="Rejeitar por interferente analítico"
                             >
                               <AlertTriangle className="w-4 h-4" />
@@ -689,17 +778,17 @@ export const ColetaPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleAvancarEstado(amostra, 'CONCLUIDA')}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-xs transition-all cursor-pointer font-sans"
                           >
-                            <CheckCheck className="w-3.5 h-3.5 stroke-[3]" />
+                            <CheckCheck className="w-3.5 h-3.5 stroke-[2.5]" />
                             <span>Liberar Laudo</span>
                           </button>
                         )}
 
                         {/* Se CONCLUIDA */}
                         {isConcluida && (
-                          <div className="flex items-center justify-end gap-2">
-                            <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                          <div className="flex items-center justify-end gap-2.5">
+                            <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1 font-sans">
                               <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Liberada
                             </span>
                             <button
@@ -712,7 +801,7 @@ export const ColetaPage: React.FC = () => {
                                   codigoBarras: amostra.codigoBarras
                                 }
                               })}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary hover:bg-secondary text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-secondary text-white font-semibold text-xs shadow-md shadow-primary/20 transition-all cursor-pointer font-sans"
                               title={`Visualizar laudo autenticado emitido para ${amostra.pacienteNome}`}
                             >
                               <FileText className="w-3.5 h-3.5" />
@@ -723,7 +812,7 @@ export const ColetaPage: React.FC = () => {
 
                         {/* Se REJEITADA */}
                         {isRejeitada && (
-                          <span className="text-xs font-bold text-rose-700 flex items-center gap-1">
+                          <span className="text-xs font-semibold text-rose-700 flex items-center gap-1.5 font-sans">
                             <AlertTriangle className="w-4 h-4 text-rose-600" /> Recoleta em Aberto
                           </span>
                         )}
@@ -731,10 +820,10 @@ export const ColetaPage: React.FC = () => {
                       </div>
                     </td>
 
-                  </motion.tr>
+                  </tr>
                 );
               })}
-            </motion.tbody>
+            </tbody>
           </table>
         </div>
 
@@ -743,299 +832,281 @@ export const ColetaPage: React.FC = () => {
       {/* ========================================================================= */}
       {/* MODAL DE SOLICITAÇÃO DE RECOLETA COM SELEÇÃO OBRIGATÓRIA DE MOTIVO */}
       {/* ========================================================================= */}
-      <AnimatePresence>
-        {modalRejeicaoAberto && amostraParaRejeitar && (
-          <motion.div
-            variants={backdropVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
-          >
-            <motion.div
-              variants={modalSpringVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative my-8"
-            >
+      {modalRejeicaoAberto && amostraParaRejeitar && (
+        <div
+          ref={modalRejeicaoRef}
+          className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+        >
+          <div className="gsap-modal-card bg-white/95 backdrop-blur-2xl rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-white/60 shadow-2xl shadow-black/10 relative my-8">
 
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                    <AlertTriangle className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 font-['Outfit']">
-                      Solicitar Recoleta de Amostra
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Amostra: <strong>{amostraParaRejeitar.codigoBarras}</strong> • Paciente: <strong>{amostraParaRejeitar.pacienteNome}</strong>
-                    </p>
-                  </div>
+            <div className="flex items-center justify-between pb-4.5 border-b border-slate-100 mb-6">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-6 h-6" />
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setModalRejeicaoAberto(false)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900 font-sans tracking-tight">
+                    Solicitar Recoleta de Amostra
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Amostra: <span className="font-numeric tracking-tight font-semibold text-slate-800">{amostraParaRejeitar.codigoBarras}</span> • Paciente: <strong className="text-slate-800">{amostraParaRejeitar.pacienteNome}</strong>
+                  </p>
+                </div>
               </div>
 
-              <div className="space-y-4 text-xs">
+              <button
+                type="button"
+                onClick={() => setModalRejeicaoAberto(false)}
+                className="w-9 h-9 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
 
-                {/* SELEÇÃO DO MOTIVO DE REJEIÇÃO */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Motivo da Rejeição Técnica * (Obrigatório)
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {MOTIVOS_REJEICAO.map((mot) => {
-                      const isSelected = motivoRejeicao === mot.valor;
-                      return (
-                        <div
-                          key={mot.valor}
-                          onClick={() => handleTrocarMotivo(mot.valor)}
-                          className={`p-3 rounded-xl border transition-all cursor-pointer ${isSelected
-                              ? 'bg-rose-50 border-rose-400 ring-2 ring-rose-200'
-                              : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
-                            }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <strong className={`block text-xs ${isSelected ? 'text-rose-950 font-bold' : 'text-slate-800'}`}>
-                              {mot.rotulo.split('—')[0]}
-                            </strong>
-                            <span className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-bold ${mot.gravidade === 'CRITICA' ? 'bg-rose-200 text-rose-900' : 'bg-amber-100 text-amber-900'
-                              }`}>
-                              {mot.gravidade}
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-slate-500 block mt-1 font-numeric tracking-tight">
-                            Custo médio retrabalho: R$ {mot.custoPadraoEstimado.toFixed(2)}
+            <div className="space-y-5 text-xs font-sans">
+
+              {/* SELEÇÃO DO MOTIVO DE REJEIÇÃO */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2.5">
+                  Motivo da Rejeição Técnica * (Obrigatório)
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {MOTIVOS_REJEICAO.map((mot) => {
+                    const isSelected = motivoRejeicao === mot.valor;
+                    return (
+                      <div
+                        key={mot.valor}
+                        onClick={() => handleTrocarMotivo(mot.valor)}
+                        className={`p-3.5 rounded-2xl border transition-all cursor-pointer ${isSelected
+                            ? 'bg-rose-50/80 border-rose-300 ring-2 ring-rose-200/80 shadow-xs'
+                            : 'bg-slate-50/60 border-slate-200/70 hover:bg-slate-100/60'
+                          }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <strong className={`block text-xs font-sans ${isSelected ? 'text-rose-950 font-bold' : 'text-slate-800 font-medium'}`}>
+                            {mot.rotulo.split('—')[0]}
+                          </strong>
+                          <span className={`text-[9px] uppercase px-2 py-0.5 rounded-full font-bold font-sans ${mot.gravidade === 'CRITICA' ? 'bg-rose-200 text-rose-900' : 'bg-amber-100 text-amber-900'
+                            }`}>
+                            {mot.gravidade}
                           </span>
                         </div>
-                      );
-                    })}
-                  </div>
+                        <span className="text-[10px] text-slate-500 block mt-1.5 font-numeric tracking-tight font-medium">
+                          Custo médio retrabalho: R$ {mot.custoPadraoEstimado.toFixed(2)}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
-
-                {/* Justificativa Técnica */}
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    Parecer Técnico do Analista / Justificativa *
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={justificativaTecnica}
-                    onChange={(e) => setJustificativaTecnica(e.target.value)}
-                    placeholder="Descreva as características visuais ou interferentes detectados..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:border-rose-500 focus:bg-white transition-all font-medium"
-                  />
-                </div>
-
-                {/* Notificação Automatizada para WhatsApp */}
-                <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-                  <div className="flex items-center gap-2 text-emerald-800 font-bold">
-                    <MessageSquare className="w-4 h-4 text-emerald-600" />
-                    <span>Mensagem Humanizada Automática (WhatsApp do Paciente)</span>
-                  </div>
-                  <div className="bg-white p-3 rounded-xl border border-emerald-200 text-[11px] font-mono whitespace-pre-line text-slate-700 max-h-36 overflow-y-auto">
-                    {textoWhatsApp}
-                  </div>
-                </div>
-
               </div>
 
-              {/* Ações */}
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 mt-6">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  onClick={() => setModalRejeicaoAberto(false)}
-                  disabled={isProcessandoRecoleta}
-                >
-                  Cancelar
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="md"
-                  disabled={isProcessandoRecoleta}
-                  isLoading={isProcessandoRecoleta}
-                  onClick={handleConfirmarRejeicao}
-                  leftIcon={<AlertTriangle className="w-4 h-4" />}
-                >
-                  Confirmar Rejeição & Recoleta
-                </Button>
+              {/* Justificativa Técnica */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
+                  Parecer Técnico do Analista / Justificativa *
+                </label>
+                <textarea
+                  rows={3}
+                  value={justificativaTecnica}
+                  onChange={(e) => setJustificativaTecnica(e.target.value)}
+                  placeholder="Descreva as características visuais ou interferentes detectados..."
+                  className="w-full bg-slate-50/70 border border-slate-200/80 rounded-2xl p-3.5 text-xs text-slate-800 focus:outline-none focus:border-rose-400 focus:bg-white transition-all font-sans"
+                />
               </div>
 
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              {/* Notificação Automatizada para WhatsApp */}
+              <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
+                <div className="flex items-center gap-2 text-emerald-800 font-semibold font-sans">
+                  <MessageSquare className="w-4 h-4 text-emerald-600" />
+                  <span>Mensagem Humanizada Automática (WhatsApp do Paciente)</span>
+                </div>
+                <div className="bg-white/90 p-3.5 rounded-xl border border-emerald-200/60 text-[11px] font-mono whitespace-pre-line text-slate-700 max-h-36 overflow-y-auto leading-relaxed">
+                  {textoWhatsApp}
+                </div>
+              </div>
+
+            </div>
+
+            {/* Ações */}
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 mt-6 font-sans">
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={() => setModalRejeicaoAberto(false)}
+                disabled={isProcessandoRecoleta}
+                className="rounded-xl"
+              >
+                Cancelar
+              </Button>
+
+              <Button
+                type="button"
+                variant="danger"
+                size="md"
+                disabled={isProcessandoRecoleta}
+                isLoading={isProcessandoRecoleta}
+                onClick={handleConfirmarRejeicao}
+                leftIcon={<AlertTriangle className="w-4 h-4" />}
+                className="rounded-xl shadow-lg shadow-rose-600/20"
+              >
+                Confirmar Rejeição & Recoleta
+              </Button>
+            </div>
+
+          </div>
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* MODAL DE REGISTRO DE CONTATO MÉDICO (RASTREABILIDADE RDC 786/2023) */}
       {/* ========================================================================= */}
-      <AnimatePresence>
-        {modalContatoAberto && alertaAtivoParaContato && (
-          <motion.div
-            variants={backdropVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <motion.div
-              variants={modalSpringVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative"
-            >
+      {modalContatoAberto && alertaAtivoParaContato && (
+        <div
+          ref={modalContatoRef}
+          className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+        >
+          <div className="gsap-modal-card bg-white/95 backdrop-blur-2xl rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-white/60 shadow-2xl shadow-black/10 relative">
 
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                    <PhoneCall className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 font-['Outfit']">
-                      Registro de Comunicação de Valor Crítico
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Obrigatório para acreditação laboratorial e conformidade RDC 786/2023
-                    </p>
-                  </div>
+            <div className="flex items-center justify-between pb-4.5 border-b border-slate-100 mb-6">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <PhoneCall className="w-6 h-6" />
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => setModalContatoAberto(false)}
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Resumo do Alerta Crítico */}
-              <div className="bg-rose-50 p-3.5 rounded-2xl border border-rose-200 mb-4 text-xs space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-rose-700 font-semibold">Paciente:</span>
-                  <strong className="text-slate-900">{alertaAtivoParaContato.pacienteNome} ({alertaAtivoParaContato.pacienteLeito})</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-rose-700 font-semibold">Exame / Resultado:</span>
-                  <strong className="text-rose-900 font-numeric tracking-tight">{alertaAtivoParaContato.exameNome}: {alertaAtivoParaContato.resultado} {alertaAtivoParaContato.unidade}</strong>
-                </div>
-              </div>
-
-              <div className="space-y-3.5 text-xs">
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                      Médico(a) Notificado(a) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={medicoContatado}
-                      onChange={(e) => setMedicoContatado(e.target.value)}
-                      placeholder="Dr. Nome Sobrenome"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-rose-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                      CRM e UF *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={crmMedico}
-                      onChange={(e) => setCrmMedico(e.target.value)}
-                      placeholder="CRM 000.000-SP"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-rose-500 font-numeric tracking-tight"
-                    />
-                  </div>
-                </div>
-
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                    Telefone / Ramal de Chamada *
+                  <h3 className="text-lg font-bold text-slate-900 font-sans tracking-tight">
+                    Registro de Comunicação Crítica
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Obrigatório para acreditação laboratorial e RDC 786/2023
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setModalContatoAberto(false)}
+                className="w-9 h-9 rounded-full bg-slate-100/80 hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Resumo do Alerta Crítico */}
+            <div className="bg-rose-50/80 p-4 rounded-2xl border border-rose-200/80 mb-5 text-xs space-y-1.5 font-sans">
+              <div className="flex justify-between items-center">
+                <span className="text-rose-700 font-medium">Paciente:</span>
+                <strong className="text-slate-900">{alertaAtivoParaContato.pacienteNome} ({alertaAtivoParaContato.pacienteLeito})</strong>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-rose-700 font-medium">Exame / Resultado:</span>
+                <strong className="text-rose-900 font-numeric tracking-tight font-bold">{alertaAtivoParaContato.exameNome}: {alertaAtivoParaContato.resultado} {alertaAtivoParaContato.unidade}</strong>
+              </div>
+            </div>
+
+            <div className="space-y-4 text-xs font-sans">
+
+              <div className="grid grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Médico(a) Notificado(a) *
                   </label>
                   <input
                     type="text"
                     required
-                    value={telefoneContato}
-                    onChange={(e) => setTelefoneContato(e.target.value)}
-                    placeholder="(11) 98765-4321 ou Ramal 204"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-rose-500 font-numeric tracking-tight"
+                    value={medicoContatado}
+                    onChange={(e) => setMedicoContatado(e.target.value)}
+                    placeholder="Dr. Nome Sobrenome"
+                    className="w-full bg-slate-50/70 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-rose-400 focus:bg-white font-sans"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase mb-1">
-                    Conduta Clínica Informada pelo Médico *
+                  <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                    CRM e UF *
                   </label>
-                  <textarea
-                    rows={2}
+                  <input
+                    type="text"
                     required
-                    value={condutaRegistrada}
-                    onChange={(e) => setCondutaRegistrada(e.target.value)}
-                    placeholder="Descreva a confirmação do médico e medidas adotadas..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-800 focus:outline-none focus:border-rose-500"
+                    value={crmMedico}
+                    onChange={(e) => setCrmMedico(e.target.value)}
+                    placeholder="CRM 000.000-SP"
+                    className="w-full bg-slate-50/70 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-rose-400 focus:bg-white font-numeric tracking-tight"
                   />
                 </div>
+              </div>
 
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px] text-slate-600 space-y-1">
-                  <div className="flex justify-between">
-                    <span>Horário do Contato:</span>
-                    <strong className="font-numeric tracking-tight text-slate-800">{new Date().toLocaleTimeString('pt-BR')}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Responsável Técnico:</span>
-                    <strong className="text-slate-800">{responsavelRegistro}</strong>
-                  </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Telefone / Ramal de Chamada *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={telefoneContato}
+                  onChange={(e) => setTelefoneContato(e.target.value)}
+                  placeholder="(11) 98765-4321 ou Ramal 204"
+                  className="w-full bg-slate-50/70 border border-slate-200/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-rose-400 focus:bg-white font-numeric tracking-tight"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                  Conduta Clínica Informada pelo Médico *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={condutaRegistrada}
+                  onChange={(e) => setCondutaRegistrada(e.target.value)}
+                  placeholder="Descreva a confirmação do médico e medidas adotadas..."
+                  className="w-full bg-slate-50/70 border border-slate-200/80 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:border-rose-400 focus:bg-white font-sans"
+                />
+              </div>
+
+              <div className="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80 text-[11px] text-slate-600 space-y-1.5">
+                <div className="flex justify-between items-center">
+                  <span>Horário do Contato:</span>
+                  <strong className="font-numeric tracking-tight text-slate-800 font-semibold">{new Date().toLocaleTimeString('pt-BR')}</strong>
                 </div>
-
+                <div className="flex justify-between items-center">
+                  <span>Responsável Técnico:</span>
+                  <strong className="text-slate-800">{responsavelRegistro}</strong>
+                </div>
               </div>
 
-              {/* Ações */}
-              <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 mt-6">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="md"
-                  onClick={() => setModalContatoAberto(false)}
-                  disabled={isSalvandoContato}
-                >
-                  Cancelar
-                </Button>
+            </div>
 
-                <Button
-                  type="button"
-                  variant="primary"
-                  size="md"
-                  disabled={isSalvandoContato}
-                  isLoading={isSalvandoContato}
-                  onClick={handleSalvarContatoMedico}
-                  leftIcon={<FileCheck className="w-4 h-4" />}
-                >
-                  Registrar no Prontuário
-                </Button>
-              </div>
+            {/* Ações */}
+            <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 mt-6 font-sans">
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={() => setModalContatoAberto(false)}
+                disabled={isSalvandoContato}
+                className="rounded-xl"
+              >
+                Cancelar
+              </Button>
 
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                disabled={isSalvandoContato}
+                isLoading={isSalvandoContato}
+                onClick={handleSalvarContatoMedico}
+                leftIcon={<FileCheck className="w-4 h-4" />}
+                className="rounded-xl shadow-lg shadow-primary/20"
+              >
+                Registrar no Prontuário
+              </Button>
+            </div>
+
+          </div>
+        </div>
+      )}
 
     </div>
   );

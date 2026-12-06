@@ -11,13 +11,16 @@ lerna-debug.log*
 node_modules/
 dist/
 dist-ssr/
+coverage/
 *.local
+*.tsbuildinfo
 
 # Variáveis de Ambiente e Segredos (NUNCA versionar)
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
+!backend/.env.example
+!frontend/.env.example
 
 # Dados do PostgreSQL / Docker volumes
 postgres_data/
