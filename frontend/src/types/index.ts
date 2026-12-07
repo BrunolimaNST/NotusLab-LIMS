@@ -9,6 +9,13 @@
 
 export type UserRole = 'RECEPCAO' | 'LABORATORIO' | 'ADMIN';
 
+export type CategoriaProfissional =
+  | 'BIOMEDICO'
+  | 'BIOLOGO'
+  | 'FARMACEUTICO'
+  | 'TEC_ENFERMAGEM'
+  | 'MEDICO';
+
 export interface UserAccount {
   id: string;
   nome: string;
@@ -21,12 +28,19 @@ export interface UserAccount {
 
 export interface User {
   id: string;
+  username?: string;
   nome: string;
   email: string;
   perfil: UserRole;
+  setor?: UserRole;
   cargo: string;
   avatarUrl?: string;
   perfisPermitidos?: UserRole[];
+  categoria?: CategoriaProfissional | null;
+  categoriasPermitidas?: CategoriaProfissional[];
+  registroConselho?: string | null;
+  tenant?: string;
+  laboratorioNome?: string;
 }
 
 // ==========================================

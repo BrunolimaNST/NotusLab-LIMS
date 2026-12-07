@@ -344,7 +344,7 @@ export const LaudoPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-16">
+    <div className="space-y-6 max-w-5xl mx-auto pb-8">
 
       {/* ========================================================================= */}
       {/* ESTADO 1: TELA INICIAL DE PESQUISA E VALIDAÇÃO DE LAUDOS                  */}

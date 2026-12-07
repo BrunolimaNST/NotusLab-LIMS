@@ -479,7 +479,7 @@ export const ColetaPage: React.FC = () => {
   };
 
   return (
-    <div ref={containerRef} className="space-y-8 max-w-7xl mx-auto w-full pb-12 font-sans">
+    <div ref={containerRef} className="space-y-6 max-w-7xl mx-auto w-full pb-6 font-sans">
 
       {/* CABEÇALHO ELEGANTE COM RESPIRO VISUAL APPLE HIG */}
       <div className="gsap-header space-y-2">

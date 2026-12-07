@@ -39,7 +39,27 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  // 3. Erro Genérico Inesperado (500)
+  // 3. Erros de Conexão / Inicialização do Banco de Dados (Prisma)
+  const prismaErr = error as Error & { code?: string };
+  if (
+    error.name === 'PrismaClientInitializationError' ||
+    prismaErr.code === 'P1001' ||
+    prismaErr.code === 'P1002'
+  ) {
+    res.status(503).json({
+      success: false,
+      data: null,
+      error: {
+        message:
+          'Banco de dados PostgreSQL indisponível em localhost:5432. Inicie o Docker Compose (docker compose up -d).',
+        statusCode: 503,
+        details: process.env.NODE_ENV === 'development' ? error.message : null,
+      },
+    });
+    return;
+  }
+
+  // 4. Erro Genérico Inesperado (500)
   console.error('[ERRO_INTERNO_NAO_TRATADO]:', error);
 
   res.status(500).json({

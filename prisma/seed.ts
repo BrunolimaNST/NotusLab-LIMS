@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, SetorFuncionario, CategoriaProfissional } from '@prisma/client';
+import { hashPassword } from '../src/utils/security';
 
 const prisma = new PrismaClient();
 
@@ -225,6 +226,204 @@ async function main() {
   console.log(`\n========================================================================`);
   console.log(`🎉 Sucesso: ${resultado.count} exames cadastrados com preços, jejuns e tubos reais!`);
   console.log(`========================================================================\n`);
+
+  // 4. Seed Multi-Tenant de Laboratórios e Funcionários (Login Unificado + RBAC)
+  console.log('🏥 Garantindo laboratórios multi-tenant e funcionários com RBAC...');
+
+  const cinesi = await prisma.laboratorio.upsert({
+    where: { slug: 'cinesi' },
+    update: { nome: 'Cinese Análises Clínicas', ativo: true },
+    create: { slug: 'cinesi', nome: 'Cinese Análises Clínicas', ativo: true },
+  });
+
+  const vitality = await prisma.laboratorio.upsert({
+    where: { slug: 'vitality' },
+    update: { nome: 'Vitality Diagnostics', ativo: true },
+    create: { slug: 'vitality', nome: 'Vitality Diagnostics', ativo: true },
+  });
+
+  interface SeedStaffInput {
+    laboratorioId: string;
+    username: string;
+    nome: string;
+    email: string;
+    cargo: string;
+    setor: SetorFuncionario;
+    categoriasPermitidas: CategoriaProfissional[];
+    registroConselho?: string;
+    senhaPlana: string;
+  }
+
+  const funcionariosSeed: SeedStaffInput[] = [
+    // Cinese Análises Clínicas
+    {
+      laboratorioId: cinesi.id,
+      username: 'mariana',
+      nome: 'Mariana Souza',
+      email: 'mariana.recepcao@cinesi.com.br',
+      cargo: 'Recepcionista e Triagem de Pacientes',
+      setor: SetorFuncionario.RECEPCAO,
+      categoriasPermitidas: [],
+      senhaPlana: 'cinesi123',
+    },
+    {
+      laboratorioId: cinesi.id,
+      username: 'lucas',
+      nome: 'Dr. Lucas Prado',
+      email: 'lucas.prado@cinesi.com.br',
+      cargo: 'Biomédico Analista de Bancada',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.BIOMEDICO],
+      registroConselho: 'CRBM 18.942',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: cinesi.id,
+      username: 'fernanda',
+      nome: 'Dra. Fernanda Nogueira',
+      email: 'fernanda.bio@cinesi.com.br',
+      cargo: 'Bióloga Molecular',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.BIOLOGO, CategoriaProfissional.BIOMEDICO],
+      registroConselho: 'CRBio 44.210',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: cinesi.id,
+      username: 'rafael',
+      nome: 'Dr. Rafael Mendes',
+      email: 'rafael.farm@cinesi.com.br',
+      cargo: 'Farmacêutico Bioquímico',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.FARMACEUTICO],
+      registroConselho: 'CRF 31.805',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: cinesi.id,
+      username: 'carla',
+      nome: 'Carla Teixeira',
+      email: 'carla.coleta@cinesi.com.br',
+      cargo: 'Técnica de Enfermagem - Flebotomia',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.TEC_ENFERMAGEM],
+      registroConselho: 'COREN 209.411',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: cinesi.id,
+      username: 'roberto',
+      nome: 'Dr. Roberto Almeida',
+      email: 'roberto.crm@cinesi.com.br',
+      cargo: 'Médico Patologista Clínico',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.MEDICO],
+      registroConselho: 'CRM-SP 142.880',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: cinesi.id,
+      username: 'bruno',
+      nome: 'Bruno da Silva Lima',
+      email: 'bruno.lima@cinesi.com.br',
+      cargo: 'Médico Patologista Clínico',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.MEDICO],
+      registroConselho: 'CRM-SP 188.320',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: cinesi.id,
+      username: 'camila',
+      nome: 'Dra. Camila Vasconcelos',
+      email: 'camila.admin@cinesi.com.br',
+      cargo: 'Responsável Técnica & Gestora Geral',
+      setor: SetorFuncionario.ADMIN,
+      categoriasPermitidas: [CategoriaProfissional.BIOMEDICO, CategoriaProfissional.MEDICO],
+      registroConselho: 'CRBM 10.104',
+      senhaPlana: 'admin123',
+    },
+
+    // Vitality Diagnostics
+    {
+      laboratorioId: vitality.id,
+      username: 'mariana',
+      nome: 'Mariana Ribeiro',
+      email: 'mariana@vitality.com.br',
+      cargo: 'Recepcionista Sênior',
+      setor: SetorFuncionario.RECEPCAO,
+      categoriasPermitidas: [],
+      senhaPlana: 'vitality123',
+    },
+    {
+      laboratorioId: vitality.id,
+      username: 'lucas',
+      nome: 'Dr. Lucas Ferreira',
+      email: 'lucas@vitality.com.br',
+      cargo: 'Biomédico Responsável',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.BIOMEDICO],
+      registroConselho: 'CRBM 27.519',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: vitality.id,
+      username: 'bruno',
+      nome: 'Bruno da Silva Lima',
+      email: 'bruno.lima@vitality.com.br',
+      cargo: 'Médico Patologista Clínico',
+      setor: SetorFuncionario.LABORATORIO,
+      categoriasPermitidas: [CategoriaProfissional.MEDICO],
+      registroConselho: 'CRM-SP 188.320',
+      senhaPlana: 'lab123',
+    },
+    {
+      laboratorioId: vitality.id,
+      username: 'camila',
+      nome: 'Dra. Camila Duarte',
+      email: 'camila@vitality.com.br',
+      cargo: 'Diretora Clínica',
+      setor: SetorFuncionario.ADMIN,
+      categoriasPermitidas: [CategoriaProfissional.BIOMEDICO, CategoriaProfissional.MEDICO],
+      registroConselho: 'CRBM 11.902',
+      senhaPlana: 'admin123',
+    },
+  ];
+
+  for (const func of funcionariosSeed) {
+    await prisma.funcionario.upsert({
+      where: {
+        laboratorioId_username: {
+          laboratorioId: func.laboratorioId,
+          username: func.username,
+        },
+      },
+      update: {
+        nome: func.nome,
+        email: func.email,
+        cargo: func.cargo,
+        senhaHash: hashPassword(func.senhaPlana),
+        setor: func.setor,
+        categoriasPermitidas: func.categoriasPermitidas,
+        registroConselho: func.registroConselho ?? null,
+        ativo: true,
+      },
+      create: {
+        laboratorioId: func.laboratorioId,
+        username: func.username,
+        nome: func.nome,
+        email: func.email,
+        cargo: func.cargo,
+        senhaHash: hashPassword(func.senhaPlana),
+        setor: func.setor,
+        categoriasPermitidas: func.categoriasPermitidas,
+        registroConselho: func.registroConselho ?? null,
+        ativo: true,
+      },
+    });
+  }
+
+  console.log(`✅ 2 laboratórios e ${funcionariosSeed.length} funcionários configurados com sucesso!\n`);
 }
 
 main()

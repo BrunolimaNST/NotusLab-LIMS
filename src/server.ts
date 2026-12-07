@@ -12,6 +12,15 @@ const server = app.listen(PORT, () => {
   console.log('====================================================');
 });
 
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`❌ A porta ${PORT} já está em uso por outro processo.`);
+  } else {
+    console.error('❌ Erro ao iniciar o servidor HTTP:', err);
+  }
+  process.exit(1);
+});
+
 // Encerramento Gracioso (Graceful Shutdown)
 const gracefulShutdown = async (signal: string) => {
   console.log(`\n🛑 Recebido sinal ${signal}. Encerrando NotusLab LIMS graciosamente...`);

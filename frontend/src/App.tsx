@@ -1,13 +1,12 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth, UserRole } from './contexts/AuthContext';
+import { AuthProvider, useAuth, UserRole, getHomePathForUser } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 
 // Layouts & Páginas do Novo Fluxo
 import { MainLayout } from './layouts/MainLayout';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
-import { WorkspaceAuth } from './pages/WorkspaceAuth';
 
 // Módulos Internos do LIMS
 import { RecepcaoPage } from './pages/RecepcaoPage';
@@ -27,11 +26,7 @@ const WorkspaceHomeRedirect: React.FC = () => {
     return <Navigate to="/login" replace />;
   }
 
-  // Redireciona a tela inicial de acordo com o papel do profissional
-  if (user.perfil === 'LABORATORIO') {
-    return <Navigate to="/workspace/coleta" replace />;
-  }
-  return <Navigate to="/workspace/recepcao" replace />;
+  return <Navigate to={getHomePathForUser(user)} replace />;
 };
 
 // Componente de Guarda de Rota (RBAC)
@@ -67,8 +62,8 @@ export const App: React.FC = () => {
             {/* 2. Login do Laboratório (Smart Login em Camadas Apple HIG) */}
             <Route path="/login" element={<LoginPage />} />
 
-            {/* 3. Seleção de Perfil de Funcionário (Estilo "Quem está acessando?") */}
-            <Route path="/workspace/auth" element={<WorkspaceAuth />} />
+            {/* 3. Rota legada redireciona com segurança para o fluxo unificado / home autorizada */}
+            <Route path="/workspace/auth" element={<WorkspaceHomeRedirect />} />
 
             {/* Totem/Tablet Kiosk Fullscreen da Sala de Coleta de Sangue */}
             <Route

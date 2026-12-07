@@ -1,150 +1,106 @@
 # 🧪 NotusLab LIMS — Laboratory Information Management System
 
-> **Projeto Final de Laboratório de Programação**  
+> **Projeto Final de Laboratório de Programação II**  
 > **Professor:** Willen Leolatto Carneiro  
-> **Instituição de Ensino Superior:** Ciência da Computação 
-> **Equipe (Trabalho em Dupla):**  
-> - **Aluno 1:** Bruno da Silva Lima
-> - **Aluno 2:** Cauan Costa  
+> **Instituição de Ensino Superior:** Ciência da Computação / Engenharia de Software  
+> **Equipe (Dupla):**  
+> - **Aluno 1:** Bruno Lima <!-- Adicione o RA se necessário -->
+> - **Aluno 2:** Cauna <!-- Adicione o sobrenome e RA se necessário -->
+
+> **Documentação Técnica & Guia Completo de Setup:**  
+> Consulte [`REQUIREMENTS.md`](./REQUIREMENTS.md) (ou [`REQUIREMENTS.txt`](./REQUIREMENTS.txt)) para o inventário completo de dependências, regras de negócio, mapa completo de rotas, variáveis de ambiente e troubleshooting.  
+> Consulte também [`arquitetura.md`](./arquitetura.md) e [`DOCUMENTACAO_IA.md`](./DOCUMENTACAO_IA.md).
 
 ---
 
 ## 📋 1. Apresentação do Projeto
 
-O **NotusLab LIMS** é uma plataforma web completa de Gestão de Informações Laboratoriais (*Laboratory Information Management System*) desenvolvida para clínicas e laboratórios de análises clínicas (caso de estudo: *Cinese Análises Clínicas*).
+O **NotusLab LIMS** é uma plataforma web multi-tenant de Gestão de Informações Laboratoriais (*Laboratory Information Management System*) desenvolvida para laboratórios de análises clínicas — com suporte nativo a identidade visual isolada para **Cinese Análises Clínicas** (`CINESI`) e **Vitality Diagnostics** (`VITALITY`).
 
-O sistema resolve três dores críticas do fluxo operacional laboratorial, em rigorosa conformidade com a norma internacional **CLSI H3-A6** e as diretrizes regulatórias da **RDC 786/2023 da ANVISA**:
+O sistema atende às diretrizes da norma internacional **CLSI H3-A6** e da **RDC 786/2023 da ANVISA**, cobrindo:
 
-1. **Inteligência Pré-Analítica (Otimização de Tubos):** Algoritmo determinístico que analisa todos os exames solicitados no atendimento e agrupa exames compatíveis no menor número de tubos físicos de coleta necessários, determinando a sequência exata de flebotomia pela ordem de coleta internacional CLSI (Citrato Azul -> Soro Amarelo -> Heparina Verde -> EDTA Roxo -> Fluoreto Cinza) e unificando orientações de jejum ao paciente.
-2. **Motor de Recoleta e Comunicação Humanizada:** Fluxo transacional atômico (ACID) para recusa técnica de amostras (hemólise, coagulação, volume insuficiente), gerando nova amostra rastreável e redigindo automaticamente a notificação humanizada para WhatsApp do paciente.
-3. **Gestão de Qualidade e Custos de Desperdício Operacional:** Monitoramento de perdas financeiras por motivo de recusa, controle de estoque mínimo de reagentes críticos e registro de Procedimentos Operacionais Padrão (POPs) com ações corretivas.
+1. **Inteligência Pré-Analítica (CLSI H3-A6):** Agrupamento determinístico de exames compatíveis no menor número de tubos físicos, ordenação internacional de flebotomia (Citrato Azul → Soro Amarelo/Vermelho → Heparina Verde → EDTA Roxo → Fluoreto Cinza) e cálculo de jejum máximo.
+2. **Motor de Recoleta Atômica & WhatsApp:** Fluxo transacional ACID (`prisma.$transaction`) que invalida a amostra com falha pré-analítica, gera amostra substituta rastreável (`AMO-REC-...`) e redige notificação humanizada para WhatsApp.
+3. **Bancada Analítica, Máquina de Estados & Valores Críticos (Pânico):** Transição de estados (`AGUARDANDO` → `EM_TRIAGEM` → `ACEITA` → `EM_PROCESSAMENTO` → `CONCLUIDA`) e painel de Valores Críticos com registro formal de contato médico (CRM e conduta).
+4. **Multi-Tenancy & RBAC:** Smart Login em 4 etapas e controle de acesso entre **Recepção** (`RECEPCAO`), **Bancada/Laboratório** (`LABORATORIO`) e **Administração** (`ADMIN`).
+5. **Qualidade, Estoque e Logística B2B:** Monitoramento de perdas financeiras por recoleta, alertas de estoque/validade de reagentes, registro de POPs, modo Kiosk para Sala de Coleta, Logística B2B (cadeia fria e SLA) e Laudo Autenticado.
 
 ---
 
-## 🛠️ 2. Stack Tecnológica Obrigatória
+## 🛠️ 2. Stack Tecnológica
 
-| Componente | Tecnologia | Versão Homologada | Finalidade |
+| Componente | Tecnologia | Versão (`package.json`) | Finalidade |
 | :--- | :--- | :--- | :--- |
-| **Backend Runtime** | Node.js | `>= 22.0.0 <= 24.x` | Ambiente de execução JavaScript server-side |
-| **Framework Web** | Express.js | `^4.19.2` | Roteamento RESTful e pipeline de middlewares |
-| **Live Reload** | Nodemon | `^3.1.x` | Monitoramento e reinicialização contínua em dev |
-| **ORM** | Prisma ORM | `^5.22.0` | Modelagem, migrações versionadas e tipagem estrita |
-| **Banco de Dados** | PostgreSQL | `16-alpine` | Banco relacional provisionado via container |
-| **Infraestrutura** | Docker & Docker Compose | `compose v2+` | Provisionamento isolado do PostgreSQL com volume e healthcheck |
-| **Frontend** | React SPA | `^18.3.1` | Interface moderna reativa baseada em componentes |
-| **Build Tool** | Vite | `^5.4.x` | Bundler ultrarrápido para o frontend |
-| **Estilização** | Tailwind CSS | `^3.4.x` | Design system responsivo e moderno |
-| **Validação** | Zod | `^3.23.8` | Validação de esquemas e contratos fail-fast |
+| **Backend Runtime** | Node.js | `>= 22.0.0 <= 24.x` | Execução server-side |
+| **Framework Web** | Express.js | `^4.19.2` | API RESTful (`/api/v1`) e middlewares |
+| **Live Reload** | Nodemon + ts-node | `^3.1.14` / `^10.9.2` | Recarga automática em desenvolvimento |
+| **Validação** | Zod | `^3.23.8` | Validação fail-fast de payloads e queries |
+| **ORM & Banco** | Prisma ORM + PostgreSQL | `^5.22.0` / `postgres:16-alpine` | Modelagem relacional, migrations e seed |
+| **Infraestrutura** | Docker & Docker Compose | `compose v2+` | Container PostgreSQL 16 com healthcheck |
+| **Frontend SPA** | React + Vite + TypeScript | `^18.3.1` / `^5.4.10` / `~5.6.2` | Interface SPA reativa |
+| **Roteamento & HTTP** | React Router DOM + Axios | `^7.18.4` / `^1.20.0` | Rotas protegidas RBAC e consumo da API |
+| **Estilização & Animações** | Tailwind CSS + Lucide + GSAP + Framer Motion | `^3.4.17` / `^1.50.0` / `^3.15.0` / `^14.0.0` | Design multi-tenant por CSS variables e microinterações |
 
 ---
 
-## 📁 3. Estrutura de Pastas do Repositório
+## 📁 3. Estrutura de Pastas
 
-O projeto segue estritamente a topologia de diretórios e arquivos solicitada pela disciplina:
+> **Importante:** O backend executável ativo fica na **raiz do repositório** (`src/`, `prisma/`, `package.json`). A pasta `backend/` contém apenas artefatos auxiliares/evolutivos (sem `backend/src/`).
 
 ```text
 NotusLab LIMS/
-├── docs/                     # Pasta para documentação suplementar e imagens
-│   └── README.md
-├── kanban-prints/            # Prints da evolução do quadro ágil (Kanban)
-│   └── README.md
-├── prisma/                   # Esquema de dados, migrations e seed do banco
-│   ├── migrations/           # Histórico versionado de migrações
-│   ├── schema.prisma         # Definição dos modelos relacionais
-│   └── seed.ts               # Carga inicial de exames, tubos e dados mestres
-├── src/                      # Código-fonte do Backend (Node.js + Express)
-│   ├── errors/               # Hierarquia de tratamento centralizado de erros
-│   ├── middlewares/          # Middlewares de validação, CORS e error handling
-│   ├── routes/               # Declaração semântica de rotas RESTful (/api/v1/...)
-│   ├── services/             # Regras de negócio de domínio (Pré-Analítico, Recoleta, Qualidade)
-│   ├── app.ts                # Configuração da aplicação Express
-│   ├── prisma.ts             # Instância singleton do PrismaClient
-│   └── server.ts             # Bootstrapping HTTP e Graceful Shutdown
-├── frontend/                 # Código-fonte do Frontend (React + Vite + Tailwind)
-│   ├── src/
-│   │   ├── components/       # Componentes visuais reutilizáveis
-│   │   ├── pages/            # Telas da aplicação (Recepção, Coleta, Catálogo, Qualidade, Laudos)
-│   │   └── services/         # Cliente HTTP (Axios) configurado
-│   └── package.json
-├── .env.example              # Exemplo de variáveis de ambiente
-├── .gitignore                # Regras de exclusão do Git (ignora node_modules, .env, dist)
-├── docker-compose.yml        # Provisionamento do banco PostgreSQL 16
-├── nodemon.json              # Configuração do Nodemon para TypeScript
-├── arquitetura.md            # Explicação detalhada da arquitetura de software
-├── DOCUMENTACAO_IA.md        # Tabela obrigatória de interação e engenharia com IA
-├── package.json              # Dependências e scripts do Backend
-├── tsconfig.json             # Configurações do compilador TypeScript
-└── README.md                 # Apresentação do projeto e instruções de execução
+├── src/                  # [Backend Ativo] Express, rotas (/api/v1), serviços de domínio e middlewares
+├── prisma/               # [Banco Ativo] schema.prisma, migrations e seed.ts (9 tubos + 34 exames)
+├── frontend/             # [Frontend SPA] React + Vite + Tailwind CSS + RBAC + Multi-Tenant
+├── backend/              # Artefatos auxiliares/evolutivos (sem src/ executável)
+├── docs/                 # Documentação suplementar
+├── kanban-prints/        # Prints do quadro Kanban da disciplina
+├── .env.example          # Modelo de variáveis de ambiente da raiz
+├── docker-compose.yml    # Banco PostgreSQL 16 (porta 5432)
+├── package.json          # Dependências e scripts do Backend Ativo
+├── REQUIREMENTS.md       # Documentação técnica completa e guia detalhado
+├── REQUIREMENTS.txt      # Cópia espelho do REQUIREMENTS.md
+├── arquitetura.md        # Especificação arquitetural
+└── DOCUMENTACAO_IA.md    # Registro de engenharia assistida por IA
 ```
 
 ---
 
-## 🚀 4. Como Rodar o Projeto Localmente
+## 🚀 4. Quickstart — Passo a Passo Rápido (Setup do Cauna)
 
-### 4.1 Pré-requisitos
-- **Node.js:** Versão mínima 22.x e máxima 24.x (`node -v`). *(Recomendado uso de nvm / fnm caso possua versão anterior)*.
-- **Docker & Docker Compose:** Instalados e em execução (`docker compose version`).
-- **Git:** Para clonagem e versionamento semântico.
+Pré-requisitos: **Node.js `22.x–24.x`**, **npm**, **Docker Desktop** (em execução) e **Git**.  
+Para detalhes completos e resolução de problemas, veja [`REQUIREMENTS.md`](./REQUIREMENTS.md#8-guia-passo-a-passo-de-instala%C3%A7%C3%A3o-e-execu%C3%A7%C3%A3o-para-o-cauna).
 
----
-
-### 4.2 Passo a Passo de Execução
-
-#### 1. Clonar o repositório e entrar na pasta:
+### 1. Clonar o repositório e configurar o `.env` na raiz
 ```bash
-git clone https://github.com/SEU-USUARIO/notuslab-lims.git
+git clone https://github.com/BrunolimaNST/NotusLab-LIMS.git
 cd "NotusLab LIMS"
 ```
+- **Windows (PowerShell):** `Copy-Item .env.example .env`
+- **Linux / macOS:** `cp .env.example .env`
 
-#### 2. Configurar as variáveis de ambiente:
-Copie o arquivo `.env.example` para `.env`:
-```bash
-cp .env.example .env
-```
-*(No Windows PowerShell: `Copy-Item .env.example .env`)*
-
-#### 3. Provisionar o Banco de Dados PostgreSQL 16 via Docker Compose:
-Suba o container do banco de dados em segundo plano:
+### 2. Subir o PostgreSQL 16 via Docker, instalar dependências e rodar migrations + seed (na raiz)
 ```bash
 docker compose up -d
-```
-Para conferir o status saudável do container:
-```bash
-docker compose ps
-```
-
-#### 4. Instalar as dependências do Backend:
-Na raiz do projeto:
-```bash
 npm install
-```
-
-#### 5. Executar as Migrações e a Carga de Dados (Seed):
-Gere o Prisma Client, crie as tabelas no PostgreSQL e popule os dados com os exames e tubos padronizados:
-```bash
 npx prisma generate
 npx prisma migrate dev
 npm run prisma:seed
 ```
 
-#### 6. Iniciar o Backend com Nodemon:
-Inicie o servidor Express com recarga automática:
+### 3. Iniciar o Backend (`http://localhost:3333`)
 ```bash
 npm run dev
 ```
-O servidor estará rodando em: **`http://localhost:3333`**  
-Verificação de saúde (Health Check): **`http://localhost:3333/api/v1/health`**
+Verifique o health check em: **`http://localhost:3333/api/v1/health`**
 
----
-
-#### 7. Instalar e Iniciar o Frontend (React + Vite):
-Abra um novo terminal e navegue até a pasta `frontend/`:
+### 4. Iniciar o Frontend em um novo terminal (`http://localhost:5173`)
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-A interface web estará disponível em: **`http://localhost:5173`**
+> O frontend não requer arquivo `.env` próprio (conecta-se diretamente a `http://localhost:3333/api/v1`). No Smart Login (`/login`), utilize o domínio **`cinesi`** ou **`vitality`** com qualquer PIN não vazio.
 
 ---
 
@@ -152,37 +108,35 @@ A interface web estará disponível em: **`http://localhost:5173`**
 
 | Método | Endpoint | Descrição |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | Healthcheck e status do serviço |
-| `GET` | `/api/v1/exams` | Catálogo completo de exames, mnemônicos e tubos |
-| `GET` | `/api/v1/tubes` | Catálogo mestre de tubos ordenados por CLSI |
+| `GET` | `/api/v1/health` | Health check e status do serviço |
+| `GET` | `/api/v1/exams` | Catálogo de exames, mnemônicos, tubos e laboratórios de apoio |
+| `GET` | `/api/v1/tubes` | Catálogo mestre de tubos ordenados por CLSI H3-A6 |
 | `POST` | `/api/v1/pre-analytical/calculate-tubes` | Agrupamento inteligente de tubos e ordem de flebotomia |
-| `POST` | `/api/v1/samples/:id/recollection` | Registro de recusa técnica e disparo de recoleta atômica |
-| `GET` | `/api/v1/quality/costs` | Relatório consolidado de perdas financeiras por mês/ano |
-| `GET` | `/api/v1/quality/reagents` | Estoque de reagentes com indicador de nível crítico |
-| `POST` | `/api/v1/quality/records` | Registro de POPs de qualidade e ações corretivas |
+| `POST` | `/api/v1/samples/:id/recollection` | Recoleta atômica (ACID) e geração de alerta WhatsApp |
+| `GET` | `/api/v1/quality/costs` | Relatório consolidado de perdas financeiras (`?mes=&ano=`) |
+| `GET` | `/api/v1/quality/stock-alerts` | Alertas de estoque abaixo do mínimo, validade crítica e vencidos |
+| `GET` | `/api/v1/quality/reagents` | Lista reagentes cadastrados em estoque |
+| `POST` | `/api/v1/quality/reagents` | Cadastra novo reagente em estoque |
+| `GET` | `/api/v1/quality/records` | Lista histórico de registros de qualidade / POPs |
+| `POST` | `/api/v1/quality/records` | Registra nova não conformidade e ação corretiva de POP |
+
+*(Lista completa com schemas Zod e parâmetros em [`REQUIREMENTS.md`](./REQUIREMENTS.md#6-mapa-completo-de-rotas)).*
 
 ---
 
 ## 🏷️ 6. Convenção de Commits Semânticos (Semantic Commits)
 
-O repositório adota rigorosamente a convenção do **Conventional Commits**:
+O repositório adota a convenção do **Conventional Commits**:
 
 - `feat:` Nova funcionalidade no sistema (ex: `feat: implementa motor pre-analitico com ordenacao clsi`)
 - `fix:` Correção de bug ou falha de tipagem (ex: `fix: corrige validacao de null safety no servico de tubos`)
-- `docs:` Alterações em documentação (ex: `docs: adiciona tabela obrigatoria de engenharia em DOCUMENTACAO_IA.md`)
-- `style:` Ajustes visuais ou formatação sem alteração de lógica (ex: `style: ajusta paleta tailwind no dashboard de qualidade`)
-- `refactor:` Refatoração de código sem alteração de comportamento (ex: `refactor: modulariza rotas de qualidade`)
-- `chore:` Tarefas de configuração, docker ou dependências (ex: `chore: configura nodemon e docker-compose com postgres 16`)
+- `docs:` Alterações em documentação (ex: `docs: adiciona REQUIREMENTS.md e guia de setup local`)
+- `style:` Ajustes visuais ou formatação sem alteração de lógica
+- `refactor:` Refatoração de código sem alteração de comportamento
+- `chore:` Tarefas de configuração, Docker, `.env.example` ou dependências
 
 ---
 
 ## 📊 7. Gestão Ágil e Quadro Kanban
 
-O desenvolvimento do NotusLab LIMS foi gerenciado através de fluxo Kanban, estruturado nas seguintes etapas:
-- **Backlog:** Levantamento de requisitos e dores laboratoriais.
-- **To Do:** Histórias de usuário priorizadas por sprint.
-- **In Progress:** Implementação técnica em andamento.
-- **Review / QA:** Testes integrados e conferência dos requisitos acadêmicos.
-- **Done:** Funcionalidade entregue, testada e commitada semanticamente.
-
-As capturas de tela comprovando a evolução contínua do quadro estão arquivadas na pasta [`kanban-prints/`](./kanban-prints/).
+O desenvolvimento do NotusLab LIMS é gerenciado através de fluxo Kanban (**Backlog** → **To Do** → **In Progress** → **Review / QA** → **Done**), com evidências arquivadas na pasta [`kanban-prints/`](./kanban-prints/).

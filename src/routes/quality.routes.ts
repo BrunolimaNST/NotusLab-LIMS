@@ -2,8 +2,12 @@ import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import FinancialQualityService from '../services/FinancialQualityService';
 import prisma from '../prisma';
+import { authenticate, authorize } from '../middlewares/auth';
 
 const router = Router();
+
+// RBAC estrito: somente Laboratório e Admin acessam qualidade, estoque e custos
+router.use(authenticate, authorize('LABORATORIO', 'ADMIN'));
 
 // =============================================================
 // ESQUEMAS DE VALIDAÇÃO ZOD

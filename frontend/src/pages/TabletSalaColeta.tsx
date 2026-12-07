@@ -294,12 +294,12 @@ export const TabletSalaColeta: React.FC = () => {
   const totalTubosColetados = tubos.filter((t) => t.coletado).length;
 
   return (
-    <div className="min-h-screen bg-slate-100/90 text-slate-900 flex flex-col justify-between p-4 sm:p-6 lg:p-8 select-none font-sans">
+    <div className="min-h-full bg-slate-100/90 text-slate-900 flex flex-col justify-between p-4 sm:p-5 lg:p-6 select-none font-sans">
       
       {/* ========================================================================= */}
       {/* 1. CABEÇALHO DO TABLET: STATUS DA SALA & RELÓGIO AO VIVO                  */}
       {/* ========================================================================= */}
-      <header className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <header className="bg-white rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
         
         {/* Identificação da Sala de Coleta e Indicador de Presença */}
         <div className="flex items-center gap-4">
@@ -374,9 +374,9 @@ export const TabletSalaColeta: React.FC = () => {
       {/* ========================================================================= */}
       {/* 2. CARD PRINCIPAL DO PACIENTE (CENTRO DA TELA)                            */}
       {/* ========================================================================= */}
-      <main className="my-4 sm:my-6 space-y-4 sm:space-y-6">
+      <main className="my-3 sm:my-4 space-y-4 sm:space-y-5">
         
-        <div className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 lg:p-10 shadow-md relative overflow-hidden">
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 lg:p-7 shadow-md relative overflow-hidden">
           
           {/* Tarja Superior Dinâmica de Status */}
           <div 
@@ -386,15 +386,15 @@ export const TabletSalaColeta: React.FC = () => {
             }}
           />
 
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-100">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-slate-100">
             
             {/* Informações Principais do Paciente */}
             <div className="space-y-2 flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="px-3 py-1 rounded-xl bg-slate-900 text-white font-mono text-xs sm:text-sm font-bold shadow-2xs">
+                <span className="px-3 py-1 rounded-xl bg-slate-900 text-white font-numeric tracking-tight text-xs sm:text-sm font-bold shadow-2xs">
                   {pacienteAtual.protocolo}
                 </span>
-                <span className="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm">
+                <span className="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm font-numeric tracking-tight">
                   SENHA: {pacienteAtual.senhaPainel}
                 </span>
                 <span className="text-xs sm:text-sm font-semibold text-slate-500">
@@ -403,7 +403,7 @@ export const TabletSalaColeta: React.FC = () => {
               </div>
 
               {/* Nome do Paciente em Destaque Gigante */}
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 font-['Outfit'] tracking-tight leading-tight">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-sans tracking-tight leading-tight">
                 {pacienteAtual.nome}
               </h2>
 
@@ -435,13 +435,13 @@ export const TabletSalaColeta: React.FC = () => {
           </div>
 
           {/* BOTÃO GIGANTE CENTRALIZADO: INICIAR OU CRONÔMETRO RODANDO */}
-          <div className="pt-6 sm:pt-8 flex flex-col items-center justify-center">
+          <div className="pt-5 sm:pt-6 flex flex-col items-center justify-center">
             
             {statusAtendimento === 'aguardando' ? (
               <button
                 type="button"
                 onClick={handleIniciarProcedimento}
-                className="w-full max-w-xl py-6 sm:py-8 px-8 rounded-3xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold text-2xl sm:text-3xl shadow-xl shadow-emerald-600/30 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-4 cursor-pointer"
+                className="w-full max-w-xl py-5 sm:py-6 px-8 rounded-3xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold text-xl sm:text-2xl shadow-xl shadow-emerald-600/30 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-4 cursor-pointer"
               >
                 <div className="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center">
                   <Play className="w-7 h-7 fill-current" />

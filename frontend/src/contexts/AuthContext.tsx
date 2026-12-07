@@ -1,14 +1,17 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { UserRole, User, UserAccount } from '../types';
+import { UserRole, User, UserAccount, CategoriaProfissional } from '../types';
+import { STORAGE_TOKEN_KEY } from '../services/api';
 
-export type { UserRole, User, UserAccount };
+export type { UserRole, User, UserAccount, CategoriaProfissional };
 
 export interface AuthContextData {
   user: User | null;
+  token: string | null;
   activeAccount: UserAccount;
   contasDisponiveis: UserAccount[];
   isAuthenticated: boolean;
+  setAuthenticatedSession: (sessionUser: User, authToken: string) => void;
   login: (perfil: UserRole) => void;
   switchAccount: (accountIdOrKey: string) => void;
   switchAccountAndRole: (accountIdOrKey: string, targetRole?: UserRole) => void;
@@ -20,6 +23,25 @@ const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
 const STORAGE_AUTH_KEY = '@NotusLab:user';
 const STORAGE_ACCOUNT_KEY = '@NotusLab:activeAccount';
+
+export function getHomePathForUser(user: User | null): string {
+  if (!user) return '/login';
+  if (user.perfil === 'LABORATORIO') {
+    switch (user.categoria) {
+      case 'FARMACEUTICO':
+        return '/workspace/qualidade';
+      case 'TEC_ENFERMAGEM':
+        return '/workspace/sala-coleta';
+      case 'MEDICO':
+        return '/workspace/laudo';
+      case 'BIOMEDICO':
+      case 'BIOLOGO':
+      default:
+        return '/workspace/coleta';
+    }
+  }
+  return '/workspace/recepcao';
+}
 
 export const CONTAS_SIMULADAS: Record<string, UserAccount> = {
   MARIANA: {
@@ -63,7 +85,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return CONTAS_SIMULADAS.MARIANA;
   });
 
-  // 2. Sessão Operacional Ativa (com perfil selecionado em WorkspaceAuth)
+  // 2. Sessão Operacional Ativa (autenticada via back-end)
   const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem(STORAGE_AUTH_KEY);
     if (saved) {
@@ -76,10 +98,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return null;
   });
 
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem(STORAGE_TOKEN_KEY));
+
   // Salva no storage quando houver alterações
   useEffect(() => {
     localStorage.setItem(STORAGE_ACCOUNT_KEY, JSON.stringify(activeAccount));
   }, [activeAccount]);
+
+  const setAuthenticatedSession = (sessionUser: User, authToken: string) => {
+    const syncedAccount: UserAccount = {
+      id: sessionUser.id,
+      nome: sessionUser.nome,
+      email: sessionUser.email,
+      cargo: sessionUser.cargo,
+      perfilPrincipal: sessionUser.perfil,
+      perfisPermitidos: sessionUser.perfisPermitidos ?? [sessionUser.perfil],
+    };
+
+    setActiveAccount(syncedAccount);
+    setUser(sessionUser);
+    setToken(authToken);
+
+    localStorage.setItem(STORAGE_ACCOUNT_KEY, JSON.stringify(syncedAccount));
+    localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify(sessionUser));
+    localStorage.setItem(STORAGE_TOKEN_KEY, authToken);
+  };
 
   const getAccountByKey = (accountIdOrKey: string): UserAccount => {
     const key = accountIdOrKey.toUpperCase();
@@ -141,8 +184,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const logout = () => {
     setUser(null);
+    setToken(null);
     localStorage.removeItem(STORAGE_AUTH_KEY);
     localStorage.removeItem(STORAGE_ACCOUNT_KEY);
+    localStorage.removeItem(STORAGE_TOKEN_KEY);
     localStorage.removeItem('@NotusLab:tenant');
     localStorage.removeItem('notuslab_tenant');
     localStorage.removeItem('@NotusLab:step');
@@ -164,9 +209,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     <AuthContext.Provider
       value={{
         user,
+        token,
         activeAccount,
         contasDisponiveis: Object.values(CONTAS_SIMULADAS),
         isAuthenticated: !!user,
+        setAuthenticatedSession,
         login,
         switchAccount,
         switchAccountAndRole,

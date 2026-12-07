@@ -4,9 +4,16 @@ import PreAnalyticalEngineService from '../services/PreAnalyticalEngineService';
 import SampleRecollectionService from '../services/SampleRecollectionService';
 import { MotivoRejeicaoAmostra } from '@prisma/client';
 import prisma from '../prisma';
+import authRoutes from './auth.routes';
 import qualityRoutes from './quality.routes';
+import { authenticate, authorize } from '../middlewares/auth';
 
 const router = Router();
+
+// =============================================================
+// AUTENTICAÇÃO MULTI-TENANT & RBAC (LOGIN UNIFICADO)
+// =============================================================
+router.use('/auth', authRoutes);
 
 // =============================================================
 // MÓDULO 5: GESTÃO DE QUALIDADE, ESTOQUE E CUSTOS OPERACIONAIS
@@ -36,7 +43,11 @@ const calculateTubesSchema = z.object({
   examesIds: z.array(z.string().uuid('Cada ID de exame deve ser um UUID válido')).min(1, 'Envie ao menos um ID de exame.'),
 });
 
-router.post('/pre-analytical/calculate-tubes', async (req: Request, res: Response, next: NextFunction) => {
+router.post(
+  '/pre-analytical/calculate-tubes',
+  authenticate,
+  authorize('RECEPCAO', 'ADMIN'),
+  async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { examesIds } = calculateTubesSchema.parse(req.body);
     const resultado = await PreAnalyticalEngineService.calculateTubes(examesIds);
@@ -64,7 +75,11 @@ const registerRecollectionSchema = z.object({
   custoDesperdicio: z.number().nonnegative('O custo de desperdício deve ser positivo ou zero.').optional(),
 });
 
-router.post('/samples/:id/recollection', async (req: Request, res: Response, next: NextFunction) => {
+router.post(
+  '/samples/:id/recollection',
+  authenticate,
+  authorize('LABORATORIO', 'ADMIN'),
+  async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const { motivo, descricaoDetalhada, custoDesperdicio } = registerRecollectionSchema.parse(req.body);
@@ -89,7 +104,11 @@ router.post('/samples/:id/recollection', async (req: Request, res: Response, nex
 // =============================================================
 // CONSULTAS AUXILIARES (EXAMES E TUBOS)
 // =============================================================
-router.get('/exams', async (_req: Request, res: Response, next: NextFunction) => {
+router.get(
+  '/exams',
+  authenticate,
+  authorize('RECEPCAO', 'LABORATORIO', 'ADMIN'),
+  async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const exames = await prisma.exame.findMany({
       include: {
@@ -109,7 +128,11 @@ router.get('/exams', async (_req: Request, res: Response, next: NextFunction) =>
   }
 });
 
-router.get('/tubes', async (_req: Request, res: Response, next: NextFunction) => {
+router.get(
+  '/tubes',
+  authenticate,
+  authorize('RECEPCAO', 'LABORATORIO', 'ADMIN'),
+  async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const tubos = await prisma.tuboColeta.findMany({
       orderBy: { ordemCLSI: 'asc' },

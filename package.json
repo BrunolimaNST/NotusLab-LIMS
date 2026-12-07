@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "nodemon",
     "dev:tsnode": "ts-node-dev --respawn --transpile-only --exit-child src/server.ts",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:all": "node scripts/dev-all.js",
     "build": "tsc",
     "start": "node dist/src/server.js",
     "prisma:generate": "prisma generate",

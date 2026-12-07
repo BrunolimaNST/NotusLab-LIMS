@@ -180,8 +180,7 @@ export const CadastroPacientePage: React.FC = () => {
   };
 
   return (
-    // Recuo no container max-w-6xl garantindo que o formulário e a lista iniciem perfeitamente abaixo do banner amarelo de Demonstração
-    <div className="space-y-6 max-w-6xl mx-auto w-full pt-16 font-sans">
+    <div className="space-y-6 max-w-6xl mx-auto w-full font-sans">
       
       {/* ========================================================================= */}
       {/* 1. CABEÇALHO COM ESTÉTICA APPLE HIG & SEGMENTED CONTROL                  */}

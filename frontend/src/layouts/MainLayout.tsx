@@ -11,9 +11,9 @@ export const MainLayout: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
 
-  // Se não houver funcionário autenticado, redireciona para a seleção de perfil
+  // Se não houver funcionário autenticado, redireciona para o login unificado
   if (!isAuthenticated || !user) {
-    return <Navigate to="/workspace/auth" state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   // 1. Verificação de Rota: Deteta se o utilizador está no Modo Quiosque do Tablet
@@ -23,7 +23,7 @@ export const MainLayout: React.FC = () => {
   if (isKioskMode) {
     return (
       <div className="w-screen h-screen overflow-auto bg-slate-100/90 font-sans">
-        <main className="w-full min-h-screen">
+        <main className="w-full min-h-full">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -52,7 +52,7 @@ export const MainLayout: React.FC = () => {
         <Header />
 
         {/* Área de Visualização das Páginas com Animação de Entrada Fade-In / Slide-Up */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-slate-50/80">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-50/80">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

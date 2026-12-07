@@ -41,6 +41,20 @@ enum StatusAmostra {
   DESCARTADA
 }
 
+enum SetorFuncionario {
+  RECEPCAO
+  LABORATORIO
+  ADMIN
+}
+
+enum CategoriaProfissional {
+  BIOMEDICO
+  BIOLOGO
+  FARMACEUTICO
+  TEC_ENFERMAGEM
+  MEDICO
+}
+
 enum MotivoRejeicaoAmostra {
   HEMOLISE
   COAGULACAO
@@ -54,6 +68,43 @@ enum MotivoRejeicaoAmostra {
 // =============================================================
 // MODELOS RELACIONAIS DO NOTUSLAB LIMS
 // =============================================================
+
+// =============================================================
+// MULTI-TENANT: LABORATÓRIOS E FUNCIONÁRIOS (LOGIN UNIFICADO)
+// =============================================================
+
+model Laboratorio {
+  id           String        @id @default(uuid())
+  slug         String        @unique // Domínio do workspace (ex: "cinesi", "vitality")
+  nome         String
+  ativo        Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  funcionarios Funcionario[]
+
+  @@map("laboratorios")
+}
+
+model Funcionario {
+  id                   String                  @id @default(uuid())
+  laboratorioId        String
+  laboratorio          Laboratorio             @relation(fields: [laboratorioId], references: [id])
+  username             String                  // Único por laboratório (tenant)
+  nome                 String
+  email                String?
+  cargo                String
+  senhaHash            String                  // scrypt (salt:hash)
+  setor                SetorFuncionario
+  categoriasPermitidas CategoriaProfissional[] // Profissões habilitadas (vazio para Recepção)
+  registroConselho     String?                 // ex: "CRBM 18.942"
+  ativo                Boolean                 @default(true)
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  @@unique([laboratorioId, username])
+  @@map("funcionarios")
+}
 
 model Paciente {
   id               String         @id @default(uuid())

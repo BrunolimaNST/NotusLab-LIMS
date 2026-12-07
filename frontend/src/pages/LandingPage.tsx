@@ -53,13 +53,13 @@ export const LandingPage: React.FC = () => {
       </div>
 
       {/* Cabeçalho Transparente */}
-      <header className="relative z-10 w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
-        {/* Logo NotusLab à esquerda Ampliada (2x) */}
+      <header className="relative z-10 w-full max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        {/* Logo NotusLab à esquerda */}
         <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate('/')}>
           <img 
             src={logoNotus} 
             alt="NotusLab LIMS" 
-            className="h-20 sm:h-24 w-auto max-w-xs object-contain drop-shadow-xl group-hover:scale-105 transition-transform duration-300"
+            className="h-14 sm:h-16 w-auto max-w-xs object-contain drop-shadow-xl group-hover:scale-105 transition-transform duration-300"
           />
         </div>
 
@@ -82,16 +82,16 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Conteúdo Central Principal */}
-      <main className="relative z-10 w-full max-w-5xl mx-auto px-6 py-12 sm:py-16 md:py-20 flex flex-col items-center text-center">
+      <main className="relative z-10 w-full max-w-5xl mx-auto px-6 py-6 sm:py-8 md:py-10 my-auto flex flex-col items-center text-center">
         
         {/* Badge de Destaque Tecnológico */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 border border-cyan-400/40 text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-6 shadow-xl backdrop-blur-md drop-shadow-md">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 border border-cyan-400/40 text-cyan-300 text-xs font-semibold tracking-wide uppercase mb-4 shadow-xl backdrop-blur-md drop-shadow-md">
           <Zap className="w-3.5 h-3.5 text-cyan-400" />
           <span>Plataforma LIMS de Alta Performance</span>
         </div>
 
         {/* Título Principal com drop-shadow reforçado */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.1] font-['Outfit'] max-w-4xl drop-shadow-2xl">
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1] font-['Outfit'] max-w-4xl drop-shadow-2xl">
           A revolução na <br className="hidden sm:inline" />
           <span className="bg-gradient-to-r from-cyan-300 via-teal-200 to-emerald-400 bg-clip-text text-transparent drop-shadow-lg">
             gestão laboratorial
@@ -99,16 +99,16 @@ export const LandingPage: React.FC = () => {
         </h1>
 
         {/* Subtítulo Profissional com drop-shadow */}
-        <p className="mt-6 text-base sm:text-lg md:text-xl text-slate-200 max-w-2xl font-normal leading-relaxed drop-shadow-lg">
+        <p className="mt-4 text-sm sm:text-base lg:text-lg text-slate-200 max-w-2xl font-normal leading-relaxed drop-shadow-lg">
           Software inteligente para automação pré-analítica, ordenação de tubos segundo a norma <span className="text-white font-semibold">CLSI H3-A6</span>, rastreabilidade de amostras e controle de custos de qualidade em tempo real.
         </p>
 
         {/* Botão de Destaque Central: Acessar Sistema */}
-        <div className="mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+        <div className="mt-6 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="w-full sm:w-auto group relative flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-base shadow-2xl shadow-cyan-500/30 hover:shadow-cyan-500/50 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 border border-cyan-300/40 drop-shadow-md"
+            className="w-full sm:w-auto group relative flex items-center justify-center gap-3 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-base shadow-2xl shadow-cyan-500/30 hover:shadow-cyan-500/50 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 border border-cyan-300/40 drop-shadow-md"
           >
             <span>Acessar Sistema</span>
             <ArrowRight className="w-5 h-5 text-white group-hover:translate-x-1 transition-transform" />
@@ -116,23 +116,23 @@ export const LandingPage: React.FC = () => {
 
           <a
             href="#recursos"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-black/50 hover:bg-black/70 text-slate-200 hover:text-white font-medium text-sm backdrop-blur-md border border-white/20 transition-all drop-shadow-md"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-black/50 hover:bg-black/70 text-slate-200 hover:text-white font-medium text-sm backdrop-blur-md border border-white/20 transition-all drop-shadow-md"
           >
             <span>Conhecer Recursos</span>
           </a>
         </div>
 
         {/* Cards de Métricas e Recursos em Grid */}
-        <div id="recursos" className="mt-16 sm:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full text-left">
+        <div id="recursos" className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full text-left">
           {features.map((item, index) => {
             const Icon = item.icon;
             return (
               <div 
                 key={index}
-                className="group p-5 rounded-2xl bg-black/75 hover:bg-black/90 backdrop-blur-md border border-white/15 hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-1 shadow-2xl"
+                className="group p-4 rounded-2xl bg-black/75 hover:bg-black/90 backdrop-blur-md border border-white/15 hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-1 shadow-2xl"
               >
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center mb-3.5 group-hover:bg-cyan-500/25 transition-colors shadow-sm">
-                  <Icon className="w-5 h-5 text-cyan-400" />
+                <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center mb-3 group-hover:bg-cyan-500/25 transition-colors shadow-sm">
+                  <Icon className="w-4 h-4 text-cyan-400" />
                 </div>
                 <h2 className="text-sm font-bold text-white mb-1 group-hover:text-cyan-200 transition-colors drop-shadow-md">
                   {item.title}
@@ -146,7 +146,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Chancelas de Segurança e Conformidade */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-300 drop-shadow-md">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-300 drop-shadow-md">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             <span>Padrão Internacional CLSI H3-A6</span>

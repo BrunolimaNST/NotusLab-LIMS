@@ -308,7 +308,7 @@ export const RecepcaoPage: React.FC = () => {
         </div>
 
         {/* Segmented Control Apple HIG: Alternância entre Cockpit e Orçamento */}
-        <div className="mt-5 flex items-center justify-between border-b border-slate-200/80 pb-4">
+        <div className="mt-4 flex items-center justify-between border-b border-slate-200/80 pb-3">
           <div className="inline-flex p-1 bg-slate-100/90 rounded-2xl border border-slate-200/80 shadow-2xs">
             <button
               type="button"
@@ -319,9 +319,9 @@ export const RecepcaoPage: React.FC = () => {
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+              <Sparkles className="w-3.5 h-3.5 text-primary" />
               <span>Cockpit Operacional</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-extrabold">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-secondary-light text-primary font-bold font-numeric tracking-tight">
                 Fase 2
               </span>
             </button>
