@@ -5,7 +5,7 @@
 > **Instituição de Ensino Superior:** Ciência da Computação / Engenharia de Software  
 > **Equipe (Dupla):**  
 > - **Aluno 1:** Bruno Lima <!-- Adicione o RA se necessário -->
-> - **Aluno 2:** Cauna <!-- Adicione o sobrenome e RA se necessário -->
+> - **Aluno 2:** Cauan da Costa <!-- Adicione o sobrenome e RA se necessário -->
 
 > **Documentação Técnica & Guia Completo de Setup:**  
 > Consulte [`REQUIREMENTS.md`](./REQUIREMENTS.md) (ou [`REQUIREMENTS.txt`](./REQUIREMENTS.txt)) para o inventário completo de dependências, regras de negócio, mapa completo de rotas, variáveis de ambiente e troubleshooting.  
