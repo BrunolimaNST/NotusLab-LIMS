@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Lock,
   ArrowLeft,
-  Sparkles,
   Search,
   Loader2,
   X,
@@ -355,17 +354,14 @@ export const LaudoPage: React.FC = () => {
 
             {/* Cabeçalho do Card */}
             <div className="text-center space-y-2">
-              <div
-                className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-white shadow-md mb-3"
-                style={{ backgroundColor: config.cores.primary }}
-              >
-                <FileText className="w-8 h-8" />
+              <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-primary text-white shadow-md shadow-black/10 mb-3">
+                <FileText className="w-7 h-7" />
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit']">
-                Consulta e Emissão de Laudos
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-sans tracking-tight">
+                Consulta de Laudos
               </h1>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
-                Informe o Protocolo de Atendimento ou o CPF do paciente para visualizar o documento oficial autenticado com certificação ICP-Brasil.
+                Informe o protocolo de atendimento ou CPF do paciente para abrir o laudo autenticado.
               </p>
             </div>
 
@@ -438,27 +434,23 @@ export const LaudoPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Simulação Visual de Carregamento (Loading de 1 segundo) */}
+            {/* Estado de Carregamento */}
             {isBuscando && (
               <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-center gap-3.5 animate-pulse">
-                <div
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-white shrink-0"
-                  style={{ backgroundColor: config.cores.primary }}
-                >
+                <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-white shrink-0">
                   <Loader2 className="w-4 h-4 animate-spin" />
                 </div>
                 <div className="text-xs">
-                  <p className="font-bold text-slate-900">Validando integridade criptográfica ICP-Brasil...</p>
-                  <p className="text-slate-500 text-[11px]">Buscando dados analíticos e assinaturas de bancada.</p>
+                  <p className="font-bold text-slate-900">Validando assinatura digital e resultados...</p>
+                  <p className="text-slate-500 text-[11px]">Conferindo protocolo e liberação técnica.</p>
                 </div>
               </div>
             )}
 
-            {/* Atalhos Rápidos para Demonstração */}
+            {/* Protocolos Recentes da Bancada */}
             <div className="pt-4 border-t border-slate-100">
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
-                Atalhos Rápidos de Demonstração (Bancada de Coleta):
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">
+                Protocolos recentes da bancada
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {SUGESTOES_DEMO.map((sugestao, idx) => (
@@ -527,23 +519,20 @@ export const LaudoPage: React.FC = () => {
           </div>
 
           {/* Barra de Ações do Documento (Invisível na Impressão Oficial) */}
-          <div className="print:hidden bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 border-t-4 border-primary shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="print:hidden bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 border-t-4 border-primary shadow-sm shadow-black/5 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-xs shrink-0"
-                style={{ backgroundColor: config.cores.primary }}
-              >
+              <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xs shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-base sm:text-lg font-bold text-slate-900 font-['Outfit'] flex items-center gap-2">
+                <h1 className="text-base sm:text-lg font-bold text-slate-900 font-sans flex items-center gap-2">
                   <span>Laudo Diagnóstico Autenticado</span>
                   <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">
                     Assinatura ICP-Brasil Válida
                   </span>
                 </h1>
                 <p className="text-xs text-slate-500">
-                  Protocolo eletrônico #{dadosLaudo.protocolo} • Visualização em padrão oficial PDF/A4
+                  Protocolo <span className="font-numeric tracking-tight font-semibold text-slate-700">#{dadosLaudo.protocolo}</span> • Visualização oficial A4
                 </p>
               </div>
             </div>
@@ -594,7 +583,7 @@ export const LaudoPage: React.FC = () => {
 
               {/* Marca d'água sutil de autenticidade no fundo */}
               <div className="absolute inset-0 pointer-events-none flex items-center justify-center opacity-[0.025] select-none">
-                <span className="text-8xl font-black uppercase tracking-widest text-slate-950 -rotate-45 font-['Outfit']">
+                <span className="text-8xl font-black uppercase tracking-widest text-slate-950 -rotate-45 font-sans">
                   NOTUSLAB AUTÊNTICO
                 </span>
               </div>
@@ -612,12 +601,12 @@ export const LaudoPage: React.FC = () => {
                         className="h-28 sm:h-36 w-auto max-w-xs object-contain"
                       />
                       <div>
-                        <h2 className="text-lg sm:text-xl font-black text-slate-900 font-['Outfit'] tracking-wide uppercase leading-tight">
+                        <h2 className="text-lg sm:text-xl font-black text-slate-900 font-sans tracking-wide uppercase leading-tight">
                           {config.nome}
                         </h2>
                         <p className="text-xs text-slate-600 font-semibold">{config.subtitulo}</p>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          CNPJ: {config.cnpj} • Unidade: {config.cidadeUnidade}
+                          CNPJ: <span className="font-numeric tracking-tight">{config.cnpj}</span> • Unidade: {config.cidadeUnidade}
                         </p>
                       </div>
                     </div>
@@ -626,8 +615,8 @@ export const LaudoPage: React.FC = () => {
                     <div className="text-left sm:text-right text-[11px] text-slate-500 border-l sm:border-l-0 pl-3 sm:pl-0 border-slate-200">
                       <p className="font-bold text-slate-800">Responsável Técnico:</p>
                       <p>Dra. Camila Vasconcelos</p>
-                      <p className="font-mono text-[10px] text-slate-600">CRBM-SP 14.892 • RQE 4401</p>
-                      <p className="text-[10px] text-slate-400 mt-1">Alvará Sanitário: 2026/0914-SP</p>
+                      <p className="font-numeric tracking-tight text-[10px] text-slate-600">CRBM-SP 14.892 • RQE 4401</p>
+                      <p className="text-[10px] text-slate-400 mt-1 font-numeric tracking-tight">Alvará Sanitário: 2026/0914-SP</p>
                     </div>
                   </div>
                 </header>
@@ -689,7 +678,7 @@ export const LaudoPage: React.FC = () => {
 
                       {/* Título da Seção do Exame */}
                       <div className="flex items-center justify-between border-b-2 border-slate-800 pb-1.5 pt-2">
-                        <h3 className="text-sm font-black text-slate-900 tracking-wide font-['Outfit'] uppercase">
+                        <h3 className="text-sm font-black text-slate-900 tracking-wide font-sans uppercase">
                           {grupo.titulo}
                         </h3>
                         <div className="flex items-center gap-3 text-[10px] text-slate-500 font-semibold">
@@ -794,7 +783,7 @@ export const LaudoPage: React.FC = () => {
                         Validação Digital
                       </span>
                       Aponte a câmera para verificar a integridade deste laudo online.
-                      <span className="block font-mono text-[9px] text-slate-400 mt-1 truncate">
+                      <span className="block font-numeric tracking-tight text-[9px] text-slate-400 mt-1 truncate">
                         {dadosLaudo.protocolo}
                       </span>
                     </div>
@@ -810,14 +799,14 @@ export const LaudoPage: React.FC = () => {
                     <div className="mt-1">
                       <p className="text-xs font-bold text-slate-900">Dr. Lucas Prado</p>
                       <p className="text-[11px] text-slate-600">Biomédico Analista de Bancada Clínica</p>
-                      <p className="text-[10px] text-slate-500 font-mono">CRBM-SP 28.401 • Registro Nacional CFBM 1092</p>
+                      <p className="text-[10px] text-slate-500 font-numeric tracking-tight">CRBM-SP 28.401 • Registro Nacional CFBM 1092</p>
                     </div>
                   </div>
 
                 </div>
 
                 {/* Linha de Certificação Criptográfica SHA-256 e Conformidade Legal */}
-                <div className="bg-slate-100 p-2.5 rounded-lg flex flex-col sm:flex-row items-center justify-between text-[9px] text-slate-500 font-mono gap-2 border border-slate-200">
+                <div className="bg-slate-100 p-2.5 rounded-lg flex flex-col sm:flex-row items-center justify-between text-[9px] text-slate-500 font-numeric tracking-tight gap-2 border border-slate-200">
                   <div className="flex items-center gap-1.5 truncate max-w-full">
                     <Lock className="w-3 h-3 text-slate-600 shrink-0" />
                     <span className="truncate">Hash SHA-256: {dadosLaudo.hashAutenticidade}</span>

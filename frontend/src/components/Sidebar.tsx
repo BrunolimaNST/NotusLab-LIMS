@@ -152,8 +152,8 @@ export const Sidebar: React.FC = () => {
         {/* Badge Institucional do Tenant */}
         <div className="px-3.5 pt-3 pb-1 shrink-0">
           <div className="px-3 py-1.5 rounded-xl bg-black/25 border border-white/10 flex items-center justify-between text-[11px]">
-            <span className="text-white/70 font-medium font-sans">Ambiente Seguro:</span>
-            <span className="font-extrabold uppercase tracking-tight text-xs font-numeric text-secondary">
+            <span className="text-white/70 font-medium font-sans">Unidade</span>
+            <span className="font-bold uppercase tracking-tight text-xs font-numeric text-secondary">
               {tenant}
             </span>
           </div>
@@ -162,8 +162,8 @@ export const Sidebar: React.FC = () => {
         {/* Lista de Navegação RBAC rolável para evitar cortes em telas menores */}
         <nav className="flex-1 overflow-y-auto px-3 py-2.5 space-y-1">
           <div className="px-3 pb-1 text-[10px] font-bold text-white/50 uppercase tracking-wider flex items-center justify-between">
-            <span>Módulos ({user.perfil})</span>
-            <span className="text-[9px] lowercase bg-white/10 px-1.5 py-0.5 rounded font-numeric tracking-tight">rbac ativo</span>
+            <span>Módulos</span>
+            <span className="text-[10px] font-semibold text-white/70 font-numeric tracking-tight">{user.perfil}</span>
           </div>
 
           {filteredItems.map((item) => {

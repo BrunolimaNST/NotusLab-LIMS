@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import api from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
 import {
   AlertTriangle,
   X,
@@ -151,7 +152,12 @@ export const ColetaPage: React.FC = () => {
   const [crmMedico, setCrmMedico] = useState<string>('');
   const [telefoneContato, setTelefoneContato] = useState<string>('');
   const [condutaRegistrada, setCondutaRegistrada] = useState<string>('');
-  const responsavelRegistro = 'Dr. Lucas Prado (CRBM 18.942)';
+  const { user } = useAuth();
+  const responsavelRegistro = user
+    ? user.registroConselho
+      ? `${user.nome} (${user.registroConselho})`
+      : user.nome
+    : 'Dr. Lucas Prado (CRBM 18.942)';
   const [isSalvandoContato, setIsSalvandoContato] = useState(false);
 
   // Notificações e feedbacks
@@ -181,37 +187,37 @@ export const ColetaPage: React.FC = () => {
   // ORQUESTRAÇÃO GSAP (ENTRADAS, CASCATAS E TRANSIÇÕES ORGÂNICAS)
   // =========================================================================
 
-  // Entrada inicial da página e componentes principais
+  // Entrada inicial da página e componentes principais (Apple HIG contido)
   useGSAP(() => {
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
 
     tl.fromTo(
       '.gsap-header',
-      { opacity: 0, y: -16 },
-      { opacity: 1, y: 0, duration: 0.5 }
+      { opacity: 0, y: -8 },
+      { opacity: 1, y: 0, duration: 0.28, clearProps: 'transform,opacity' }
     );
 
     if (alertasPanico.length > 0) {
       tl.fromTo(
         '.gsap-panic-banner',
-        { opacity: 0, scale: 0.96, y: -12 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'back.out(1.2)' },
-        '-=0.3'
+        { opacity: 0, y: -6 },
+        { opacity: 1, y: 0, duration: 0.3, clearProps: 'transform,opacity' },
+        '-=0.18'
       );
     }
 
     tl.fromTo(
       '.gsap-metric-card',
-      { opacity: 0, y: 16, scale: 0.98 },
-      { opacity: 1, y: 0, scale: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out' },
-      '-=0.25'
+      { opacity: 0, y: 8 },
+      { opacity: 1, y: 0, duration: 0.28, stagger: 0.035, clearProps: 'transform,opacity' },
+      '-=0.16'
     );
 
     tl.fromTo(
       '.gsap-bancada-card',
-      { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' },
-      '-=0.2'
+      { opacity: 0, y: 8 },
+      { opacity: 1, y: 0, duration: 0.3, clearProps: 'transform,opacity' },
+      '-=0.14'
     );
   }, { scope: containerRef });
 
@@ -222,14 +228,14 @@ export const ColetaPage: React.FC = () => {
       if (rows.length > 0) {
         gsap.fromTo(
           rows,
-          { opacity: 0, y: 12 },
-          { opacity: 1, y: 0, duration: 0.35, stagger: 0.035, ease: 'power2.out' }
+          { opacity: 0, y: 6 },
+          { opacity: 1, y: 0, duration: 0.25, stagger: 0.025, ease: 'power2.out', clearProps: 'transform,opacity' }
         );
       }
     }
   }, { dependencies: [filtroStatus, amostrasFiltradas], scope: containerRef });
 
-  // Animação orgânica de entrada do Modal de Rejeição
+  // Animação contida de entrada do Modal de Rejeição
   useGSAP(() => {
     if (modalRejeicaoAberto && modalRejeicaoRef.current) {
       const overlay = modalRejeicaoRef.current;
@@ -237,19 +243,19 @@ export const ColetaPage: React.FC = () => {
       gsap.fromTo(
         overlay,
         { opacity: 0 },
-        { opacity: 1, duration: 0.25, ease: 'power2.out' }
+        { opacity: 1, duration: 0.22, ease: 'power2.out', clearProps: 'opacity' }
       );
       if (dialog) {
         gsap.fromTo(
           dialog,
-          { opacity: 0, scale: 0.94, y: 18 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.25)' }
+          { opacity: 0, scale: 0.97, y: 8 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' }
         );
       }
     }
   }, { dependencies: [modalRejeicaoAberto], scope: containerRef });
 
-  // Animação orgânica de entrada do Modal de Contato Crítico
+  // Animação contida de entrada do Modal de Contato Crítico
   useGSAP(() => {
     if (modalContatoAberto && modalContatoRef.current) {
       const overlay = modalContatoRef.current;
@@ -257,13 +263,13 @@ export const ColetaPage: React.FC = () => {
       gsap.fromTo(
         overlay,
         { opacity: 0 },
-        { opacity: 1, duration: 0.25, ease: 'power2.out' }
+        { opacity: 1, duration: 0.22, ease: 'power2.out', clearProps: 'opacity' }
       );
       if (dialog) {
         gsap.fromTo(
           dialog,
-          { opacity: 0, scale: 0.94, y: 18 },
-          { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: 'back.out(1.25)' }
+          { opacity: 0, scale: 0.97, y: 8 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' }
         );
       }
     }
@@ -481,18 +487,18 @@ export const ColetaPage: React.FC = () => {
   return (
     <div ref={containerRef} className="space-y-6 max-w-7xl mx-auto w-full pb-6 font-sans">
 
-      {/* CABEÇALHO ELEGANTE COM RESPIRO VISUAL APPLE HIG */}
-      <div className="gsap-header space-y-2">
+      {/* CABEÇALHO CLÍNICO APPLE HIG */}
+      <div className="gsap-header space-y-1.5">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-slate-400">
-          <span>Setor Analítico & Bancada</span>
+          <span>Setor Analítico</span>
           <span>•</span>
-          <span className="text-secondary font-semibold">Triagem & Máquina de Estados</span>
+          <span className="text-secondary font-semibold">Triagem e Processamento</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight font-sans">
-          Bancada Central & Painel de Amostras
+          Bancada Central de Amostras
         </h1>
         <p className="text-sm text-slate-500 max-w-3xl leading-relaxed">
-          Gerencie o ciclo de vida analítico dos tubos, valide interferentes pré-analíticos e cumpra protocolos de valores críticos em conformidade com as normas sanitárias vigentes.
+          Acompanhe entrada, triagem pré-analítica, processamento e comunicação de valores críticos.
         </p>
       </div>
 
@@ -573,29 +579,49 @@ export const ColetaPage: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* CARDS DE MÉTRICAS DA BANCADA COM SOMBRAS DIFUSAS E RESPIRO APPLE HIG */}
+      {/* FAIXA ANALÍTICA ASSIMÉTRICA DA BANCADA (APPLE HIG) */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        {[
-          { label: 'Total', valor: metricas.total, cor: 'text-slate-800', rotuloCor: 'text-slate-400' },
-          { label: 'Aguardando', valor: metricas.aguardando, cor: 'text-slate-700', rotuloCor: 'text-slate-500' },
-          { label: 'Em Triagem', valor: metricas.emTriagem, cor: 'text-sky-700', rotuloCor: 'text-sky-600' },
-          { label: 'Processando', valor: metricas.emProcessamento, cor: 'text-purple-700', rotuloCor: 'text-purple-600' },
-          { label: 'Concluídas', valor: metricas.concluidas, cor: 'text-emerald-700', rotuloCor: 'text-emerald-600' },
-          { label: 'Rejeitadas', valor: metricas.rejeitadas, cor: 'text-rose-700', rotuloCor: 'text-rose-600' },
-        ].map((m) => (
-          <div
-            key={m.label}
-            className="gsap-metric-card p-4.5 rounded-2xl bg-white border border-slate-200/70 shadow-xl shadow-black/[0.02] hover:shadow-2xl hover:shadow-black/[0.05] hover:-translate-y-0.5 transition-all duration-300 cursor-default"
-          >
-            <span className={`text-[11px] font-semibold uppercase tracking-wider block font-sans ${m.rotuloCor}`}>
-              {m.label}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div className="gsap-metric-card lg:col-span-4 p-4 rounded-2xl bg-primary-light/50 border border-primary/20 shadow-sm shadow-black/5 flex items-center justify-between gap-4">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-primary block font-sans">
+              Total na Bancada
             </span>
-            <span className={`text-2xl font-black font-numeric tracking-tight mt-1 block ${m.cor}`}>
-              {m.valor}
+            <span className="text-3xl font-extrabold font-numeric tracking-tight text-primary mt-0.5 block">
+              {metricas.total}
             </span>
           </div>
-        ))}
+          <div className="h-10 w-px bg-primary/15" />
+          <div className="text-right">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-700 block font-sans">
+              Em Triagem
+            </span>
+            <span className="text-2xl font-bold font-numeric tracking-tight text-sky-800 mt-0.5 block">
+              {metricas.emTriagem}
+            </span>
+          </div>
+        </div>
+
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: 'Aguardando', valor: metricas.aguardando, cor: 'text-slate-800', rotuloCor: 'text-slate-500' },
+            { label: 'Processando', valor: metricas.emProcessamento, cor: 'text-primary', rotuloCor: 'text-primary/80' },
+            { label: 'Concluídas', valor: metricas.concluidas, cor: 'text-emerald-700', rotuloCor: 'text-emerald-600' },
+            { label: 'Rejeitadas', valor: metricas.rejeitadas, cor: 'text-rose-700', rotuloCor: 'text-rose-600' },
+          ].map((m) => (
+            <div
+              key={m.label}
+              className="gsap-metric-card p-4 rounded-2xl bg-white border border-slate-200/80 shadow-sm shadow-black/5 flex flex-col justify-between cursor-default"
+            >
+              <span className={`text-[11px] font-semibold uppercase tracking-wider block font-sans ${m.rotuloCor}`}>
+                {m.label}
+              </span>
+              <span className={`text-2xl font-bold font-numeric tracking-tight mt-1 block ${m.cor}`}>
+                {m.valor}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* ========================================================================= */}
@@ -920,7 +946,7 @@ export const ColetaPage: React.FC = () => {
                   <MessageSquare className="w-4 h-4 text-emerald-600" />
                   <span>Mensagem Humanizada Automática (WhatsApp do Paciente)</span>
                 </div>
-                <div className="bg-white/90 p-3.5 rounded-xl border border-emerald-200/60 text-[11px] font-mono whitespace-pre-line text-slate-700 max-h-36 overflow-y-auto leading-relaxed">
+                <div className="bg-white/90 p-3.5 rounded-xl border border-emerald-200/60 text-[11px] font-sans whitespace-pre-line text-slate-700 max-h-36 overflow-y-auto leading-relaxed">
                   {textoWhatsApp}
                 </div>
               </div>

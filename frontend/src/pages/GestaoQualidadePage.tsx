@@ -165,21 +165,21 @@ export const GestaoQualidadePage: React.FC = () => {
             <span>•</span>
             <span className="text-secondary font-bold">Diretrizes RDC 786 & ISO 15189</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-['Outfit'] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-sans tracking-tight">
             Gestão da Qualidade Laboratorial
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Painel operacional para vigilância pré-analítica, calibrações de bancada e controle preventivo de desabastecimento.
+            Vigilância pré-analítica, calibrações de bancada e controle preventivo de estoque.
           </p>
         </div>
 
         {/* Filtro Rápido de Seções */}
-        <div className="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200 shadow-xs self-start md:self-auto overflow-x-auto">
+        <div className="flex items-center gap-1.5 bg-white p-1 rounded-2xl border border-slate-200/80 shadow-xs self-start md:self-auto overflow-x-auto">
           {[
             { id: 'TODAS', label: 'Visão Completa' },
-            { id: 'PRE_ANALITICO', label: 'A. Pré-Analítico' },
-            { id: 'ANALITICO', label: 'B. Controle Analítico' },
-            { id: 'ESTOQUE', label: 'C. Estoque & Validade' },
+            { id: 'PRE_ANALITICO', label: 'Pré-Analítico' },
+            { id: 'ANALITICO', label: 'Controle Analítico' },
+            { id: 'ESTOQUE', label: 'Estoque e Validade' },
           ].map((s) => (
             <button
               key={s.id}
@@ -197,111 +197,106 @@ export const GestaoQualidadePage: React.FC = () => {
         </div>
       </div>
 
-      {/* METRICAS OPERACIONAIS EM DESTAQUE COM HOVER LIFT */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-xs card-lift hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-default">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Taxa de Recoletas
-            </span>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-numeric tracking-tight">
-              Meta &lt; 2.0%
+      {/* METRICAS OPERACIONAIS COM HIERARQUIA ASSIMÉTRICA (APPLE HIG) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        <div className="lg:col-span-5 p-4 rounded-3xl bg-primary-light/40 border border-primary/20 shadow-sm shadow-black/5 flex items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                Taxa de Recoletas
+              </span>
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-numeric tracking-tight">
+                Meta &lt; 2.0%
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-2">
+              <span className="text-2xl sm:text-3xl font-black text-primary font-numeric tracking-tight">1.8%</span>
+              <span className="text-xs font-bold text-emerald-600 flex items-center font-numeric tracking-tight">
+                <TrendingDown className="w-3.5 h-3.5" /> -0.3%
+              </span>
+            </div>
+            <span className="text-[11px] text-slate-600 mt-1 block">
+              <strong className="font-numeric tracking-tight">14</strong> recoletas em <strong className="font-numeric tracking-tight">780</strong> atendimentos
             </span>
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-black text-slate-900 font-numeric tracking-tight">1.8%</span>
-            <span className="text-xs font-bold text-emerald-600 flex items-center font-numeric tracking-tight">
-              <TrendingDown className="w-3.5 h-3.5" /> -0.3% vs mês anterior
+
+          <div className="h-14 w-px bg-primary/15 shrink-0" />
+
+          <div className="text-right">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
+              CIQ Westgard
+            </span>
+            <span className="text-2xl font-black text-primary font-numeric tracking-tight mt-1 block">
+              98.2%
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-700 inline-flex items-center gap-1 mt-0.5">
+              <Check className="w-3 h-3 stroke-[3]" /> <span className="font-numeric tracking-tight">2</span> calibrações
             </span>
           </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">
-            <strong className="font-numeric tracking-tight">14</strong> recoletas em <strong className="font-numeric tracking-tight">780</strong> atendimentos
-          </span>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-xs card-lift hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-default">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-rose-500">
-              Índice de Rejeição
-            </span>
-            <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">
-              Fase Pré-Analítica
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm shadow-black/5 cursor-default">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-rose-600">
+                Índice de Rejeição
+              </span>
+              <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">
+                Pré-Analítico
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-2">
+              <span className="text-2xl sm:text-3xl font-black text-rose-700 font-numeric tracking-tight">0.42%</span>
+              <span className="text-xs text-slate-500 font-medium">do volume total</span>
+            </div>
+            <span className="text-[11px] text-slate-500 mt-1 block">
+              Hemólise é o principal interferente (<strong className="font-numeric tracking-tight">54%</strong>)
             </span>
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-black text-rose-700 font-numeric tracking-tight">0.42%</span>
-            <span className="text-xs text-slate-500 font-medium">do volume total</span>
-          </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">
-            Hemólise é o principal interferente (<strong className="font-numeric tracking-tight">54%</strong>)
-          </span>
-        </div>
 
-        <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-xs card-lift hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-default">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-600">
-              CIQ em Conformidade
-            </span>
-            <span className="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-              Westgard
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-black text-purple-800 font-numeric tracking-tight">98.2%</span>
-            <span className="text-xs font-bold text-emerald-600 flex items-center">
-              <Check className="w-3.5 h-3.5 stroke-[3]" /> Conforme
-            </span>
-          </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">
-            <strong className="font-numeric tracking-tight">2</strong> alertas de calibração ativa
-          </span>
-        </div>
-
-        <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-xs card-lift hover:-translate-y-1 hover:shadow-xl transition-all duration-300 cursor-default">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-600">
-              Vigilância Insumos
-            </span>
-            <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
-              Ação Requerida
+          <div className="p-4 rounded-3xl bg-white border border-slate-200/80 shadow-sm shadow-black/5 cursor-default">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-600">
+                Vigilância de Insumos
+              </span>
+              <span className="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                Ação Requerida
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2 mt-2">
+              <span className="text-2xl sm:text-3xl font-black text-amber-700 font-numeric tracking-tight">3 itens</span>
+              <span className="text-xs text-amber-700 font-medium">críticos</span>
+            </div>
+            <span className="text-[11px] text-slate-500 mt-1 block">
+              <strong className="font-numeric tracking-tight">1</strong> vencido e <strong className="font-numeric tracking-tight">2</strong> abaixo do mínimo
             </span>
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl sm:text-3xl font-black text-amber-700 font-numeric tracking-tight">3 itens</span>
-            <span className="text-xs text-amber-700 font-medium">críticos</span>
-          </div>
-          <span className="text-[11px] text-slate-500 mt-1 block">
-            <strong className="font-numeric tracking-tight">1</strong> vencido e <strong className="font-numeric tracking-tight">2</strong> abaixo do mínimo
-          </span>
         </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* SEÇÃO A: OCORRÊNCIAS PRÉ-ANALÍTICAS (TAXA DE RECOLETA & REJEIÇÃO) */}
+      {/* SEÇÃO: OCORRÊNCIAS PRÉ-ANALÍTICAS (TAXA DE RECOLETA & REJEIÇÃO) */}
       {/* ========================================================================= */}
       {(secaoAtiva === 'TODAS' || secaoAtiva === 'PRE_ANALITICO') && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2 pb-1 border-b border-slate-200">
-            <div className="w-7 h-7 rounded-xl bg-primary text-white flex items-center justify-center text-xs font-black">
-              A
-            </div>
-            <h2 className="text-lg font-black text-slate-900 font-['Outfit']">
-              Ocorrências Pré-Analíticas (Recoletas & Rejeições de Amostras)
+          <div className="pb-1.5 border-b border-slate-200/80">
+            <h2 className="text-lg font-bold text-slate-900 font-sans tracking-tight">
+              Ocorrências Pré-Analíticas — Recoletas e Rejeições
             </h2>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             
             {/* Gráfico / Distribuição de Causas de Rejeição */}
-            <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200 shadow-card space-y-4">
+            <div className="lg:col-span-5 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm shadow-black/5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-['Outfit']">
+                  <h3 className="text-sm font-bold text-slate-900 font-sans">
                     Distribuição dos Motivos de Recoleta
                   </h3>
                   <p className="text-xs text-slate-400">Interferentes detectados na rotina deste mês</p>
                 </div>
-                <span className="text-xs font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-full font-numeric tracking-tight">
+                <span className="text-xs font-bold text-primary bg-primary-light px-2.5 py-1 rounded-full font-numeric tracking-tight">
                   14 ocorrências
                 </span>
               </div>
@@ -310,7 +305,7 @@ export const GestaoQualidadePage: React.FC = () => {
               <div className="space-y-3 pt-2">
                 {[
                   { motivo: 'Hemólise da Amostra (Grau 2 a 4)', pct: 54, cor: 'bg-rose-500', barBg: 'bg-rose-100', qtd: 8 },
-                  { motivo: 'Presença de Microcoágulo em EDTA', pct: 26, cor: 'bg-purple-600', barBg: 'bg-purple-100', qtd: 4 },
+                  { motivo: 'Presença de Microcoágulo em EDTA', pct: 26, cor: 'bg-primary', barBg: 'bg-primary-light', qtd: 4 },
                   { motivo: 'Volume Insuficiente (QNS)', pct: 13, cor: 'bg-amber-500', barBg: 'bg-amber-100', qtd: 2 },
                   { motivo: 'Lipemia / Outros Interferentes', pct: 7, cor: 'bg-slate-400', barBg: 'bg-slate-100', qtd: 1 },
                 ].map((item) => (
@@ -338,10 +333,10 @@ export const GestaoQualidadePage: React.FC = () => {
             </div>
 
             {/* Tabela de Ocorrências Recentes */}
-            <div className="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200 shadow-card">
+            <div className="lg:col-span-7 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm shadow-black/5">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-['Outfit']">
+                  <h3 className="text-sm font-bold text-slate-900 font-sans">
                     Registro de Ocorrências com Bloqueio de Análise
                   </h3>
                   <p className="text-xs text-slate-400">Rastreabilidade completa de recoletas e custos operacionais</p>
@@ -389,16 +384,13 @@ export const GestaoQualidadePage: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* SEÇÃO B: CONTROLE DE QUALIDADE ANALÍTICA (CIQ & CALIBRAÇÃO DE BANCADA) */}
+      {/* SEÇÃO: CONTROLE DE QUALIDADE ANALÍTICA (CIQ & CALIBRAÇÃO DE BANCADA) */}
       {/* ========================================================================= */}
       {(secaoAtiva === 'TODAS' || secaoAtiva === 'ANALITICO') && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2 pb-1 border-b border-slate-200">
-            <div className="w-7 h-7 rounded-xl bg-purple-600 text-white flex items-center justify-center text-xs font-black">
-              B
-            </div>
-            <h2 className="text-lg font-black text-slate-900 font-['Outfit']">
-              Controle de Qualidade Analítica (Calibrações & CIQ - Regras de Westgard)
+          <div className="pb-1.5 border-b border-slate-200/80">
+            <h2 className="text-lg font-bold text-slate-900 font-sans tracking-tight">
+              Controle de Qualidade Analítica — Calibrações e CIQ (Westgard)
             </h2>
           </div>
 
@@ -409,12 +401,12 @@ export const GestaoQualidadePage: React.FC = () => {
               return (
                 <div
                   key={alerta.id}
-                  className={`p-5 rounded-3xl border shadow-card transition-all flex flex-col justify-between ${
+                  className={`p-5 rounded-3xl border shadow-sm shadow-black/5 transition-all flex flex-col justify-between ${
                     isConcluido
-                      ? 'bg-slate-50 border-slate-200 opacity-60'
+                      ? 'bg-slate-50 border-slate-200/80 opacity-60'
                       : alerta.severidade === 'CRITICA'
-                      ? 'bg-white border-2 border-rose-400 ring-2 ring-rose-100 shadow-md'
-                      : 'bg-white border-2 border-amber-300 ring-2 ring-amber-100 shadow-md'
+                      ? 'bg-white border-rose-300'
+                      : 'bg-white border-amber-300'
                   }`}
                 >
                   <div className="space-y-3">
@@ -438,7 +430,7 @@ export const GestaoQualidadePage: React.FC = () => {
                     </div>
 
                     <div>
-                      <h4 className="text-sm font-bold text-slate-900 font-['Outfit'] leading-tight">
+                      <h4 className="text-sm font-bold text-slate-900 font-sans leading-tight">
                         {alerta.equipamentoNome}
                       </h4>
                       <span className="text-[11px] text-slate-400 font-medium">
@@ -490,16 +482,13 @@ export const GestaoQualidadePage: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* SEÇÃO C: VIGILÂNCIA DE ESTOQUE CRÍTICO & VALIDADE (TRAVA DE ROTINA) */}
+      {/* SEÇÃO: VIGILÂNCIA DE ESTOQUE CRÍTICO & VALIDADE (TRAVA DE ROTINA) */}
       {/* ========================================================================= */}
       {(secaoAtiva === 'TODAS' || secaoAtiva === 'ESTOQUE') && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2 pb-1 border-b border-slate-200">
-            <div className="w-7 h-7 rounded-xl bg-amber-600 text-white flex items-center justify-center text-xs font-black">
-              C
-            </div>
-            <h2 className="text-lg font-black text-slate-900 font-['Outfit']">
-              Vigilância de Estoque Crítico & Validade de Reagentes
+          <div className="pb-1.5 border-b border-slate-200/80">
+            <h2 className="text-lg font-bold text-slate-900 font-sans tracking-tight">
+              Estoque Crítico e Validade de Reagentes
             </h2>
           </div>
 

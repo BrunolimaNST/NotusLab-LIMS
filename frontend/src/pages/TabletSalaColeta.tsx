@@ -313,7 +313,7 @@ export const TabletSalaColeta: React.FC = () => {
 
           <div>
             <div className="flex items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-['Outfit']">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-sans">
                 Sala de Coleta 01
               </h1>
 
@@ -479,11 +479,11 @@ export const TabletSalaColeta: React.FC = () => {
           <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-sm">
+                <div className="px-2.5 py-1.5 rounded-xl bg-primary-light text-primary border border-primary/20 flex items-center justify-center font-bold text-xs font-numeric tracking-tight">
                   CLSI
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 font-['Outfit']">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 font-sans">
                     Tubos a Coletar (Ordem CLSI H3-A6)
                   </h3>
                   <span className="text-xs text-slate-500">
@@ -492,8 +492,8 @@ export const TabletSalaColeta: React.FC = () => {
                 </div>
               </div>
 
-              <div className="px-3 py-1 rounded-xl bg-slate-100 text-xs sm:text-sm font-bold text-slate-700">
-                {totalTubosColetados} de {tubos.length} Coletados
+              <div className="px-3 py-1 rounded-xl bg-slate-100 text-xs sm:text-sm font-bold text-slate-700 font-numeric tracking-tight">
+                {totalTubosColetados} / {tubos.length}
               </div>
             </div>
 
@@ -519,10 +519,10 @@ export const TabletSalaColeta: React.FC = () => {
 
                     <div className="truncate">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-mono font-bold text-slate-500">
+                        <span className="text-xs font-numeric tracking-tight font-bold text-slate-500">
                           #{tubo.ordemCLSI}
                         </span>
-                        <h4 className="text-sm sm:text-base font-extrabold text-slate-900 font-['Outfit'] truncate">
+                        <h4 className="text-sm sm:text-base font-extrabold text-slate-900 font-sans truncate">
                           {tubo.corNome}
                         </h4>
                       </div>
@@ -530,7 +530,7 @@ export const TabletSalaColeta: React.FC = () => {
                         {tubo.nome}
                       </p>
                       <span className="text-[11px] text-slate-400 font-medium">
-                        {tubo.setor} • {tubo.volumeMl}ml
+                        {tubo.setor} • <span className="font-numeric tracking-tight">{tubo.volumeMl}ml</span>
                       </span>
                     </div>
                   </div>
@@ -553,14 +553,14 @@ export const TabletSalaColeta: React.FC = () => {
             <div>
               <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 font-['Outfit']">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 font-sans">
                     Tentativas de Punção
                   </h3>
                   <span className="text-xs text-slate-500">
-                    Piques de agulha no paciente
+                    Tentativas de punção venosa
                   </span>
                 </div>
-                <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
+                <div className="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs font-numeric tracking-tight">
                   SLA
                 </div>
               </div>
@@ -598,21 +598,21 @@ export const TabletSalaColeta: React.FC = () => {
             {/* Feedback Clínico e Qualidade */}
             <div className="pt-2">
               {tentativasPuncao === 1 && (
-                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Excelente: Punção única realizada com sucesso.</span>
+                  <span>Punção única — dentro da meta.</span>
                 </div>
               )}
               {tentativasPuncao === 2 && (
-                <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold flex items-center gap-2">
+                <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Atenção: 2ª punção. Verificar calibre de escalpe.</span>
+                  <span>2ª punção — avaliar calibre do escalpe.</span>
                 </div>
               )}
               {tentativasPuncao >= 3 && (
-                <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
+                <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                  <span>Crítico: &ge;3 punções requer auxílio de outro profissional.</span>
+                  <span>3+ punções — solicitar apoio técnico.</span>
                 </div>
               )}
             </div>
@@ -657,7 +657,7 @@ export const TabletSalaColeta: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 block mb-1">
                 Amostras Coletadas com Sucesso
               </span>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Outfit']">
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-sans">
                 Procedimento Finalizado
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -669,15 +669,15 @@ export const TabletSalaColeta: React.FC = () => {
             <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
               <div>
                 <span className="text-[11px] text-slate-400 font-semibold block uppercase">Tempo</span>
-                <span className="text-xl sm:text-2xl font-extrabold text-slate-900 font-numeric">{resumoFinal.tempo}</span>
+                <span className="text-xl sm:text-2xl font-extrabold text-slate-900 font-numeric tracking-tight">{resumoFinal.tempo}</span>
               </div>
               <div>
                 <span className="text-[11px] text-slate-400 font-semibold block uppercase">Tubos</span>
-                <span className="text-xl sm:text-2xl font-extrabold text-slate-900 font-numeric">{resumoFinal.totalTubos}</span>
+                <span className="text-xl sm:text-2xl font-extrabold text-slate-900 font-numeric tracking-tight">{resumoFinal.totalTubos}</span>
               </div>
               <div>
                 <span className="text-[11px] text-slate-400 font-semibold block uppercase">Punções</span>
-                <span className="text-xl sm:text-2xl font-extrabold text-emerald-600 font-numeric">{resumoFinal.puncoes}</span>
+                <span className="text-xl sm:text-2xl font-extrabold text-emerald-600 font-numeric tracking-tight">{resumoFinal.puncoes}</span>
               </div>
             </div>
 

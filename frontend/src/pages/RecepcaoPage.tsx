@@ -9,7 +9,6 @@ import {
   X, 
   Clock, 
   ShieldCheck, 
-  Sparkles,
   ShoppingBag,
   ArrowRight,
   Printer,
@@ -288,11 +287,11 @@ export const RecepcaoPage: React.FC = () => {
         </div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-['Outfit'] tracking-tight">
-              Recepção & Orçamento Inteligente
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-primary font-sans tracking-tight">
+              Recepção e Orçamento Pré-Analítico
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Vincule o paciente, selecione os exames e obtenha o cálculo pré-analítico com a ordem exata de tubos (Norma CLSI H3-A6).
+              Vincule o paciente, selecione os exames e gere a ordem de tubos CLSI H3-A6.
             </p>
           </div>
           
@@ -315,27 +314,23 @@ export const RecepcaoPage: React.FC = () => {
               onClick={() => setAbaAtiva('cockpit')}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 abaAtiva === 'cockpit'
-                  ? 'bg-white text-slate-900 shadow-xs scale-[1.01]'
+                  ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-primary" />
               <span>Cockpit Operacional</span>
-              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-secondary-light text-primary font-bold font-numeric tracking-tight">
-                Fase 2
-              </span>
             </button>
             <button
               type="button"
               onClick={() => setAbaAtiva('orcamento')}
               className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 abaAtiva === 'orcamento'
-                  ? 'bg-white text-slate-900 shadow-xs scale-[1.01]'
+                  ? 'bg-white text-slate-900 shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <Calculator className="w-3.5 h-3.5 text-slate-600" />
-              <span>Orçamento & CLSI</span>
+              <span>Orçamento e Tubos CLSI</span>
             </button>
           </div>
         </div>
@@ -365,7 +360,7 @@ export const RecepcaoPage: React.FC = () => {
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 font-['Outfit']">
+                  <h3 className="text-sm font-bold text-slate-900 font-sans">
                     Vincular Paciente ao Atendimento
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -456,7 +451,7 @@ export const RecepcaoPage: React.FC = () => {
                   </span>
                   <span className="text-xs text-slate-400 font-numeric tracking-tight">ID #{pacienteVinculado.id}</span>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 font-['Outfit'] mt-0.5">
+                <h3 className="text-base font-bold text-slate-900 font-sans mt-0.5">
                   {pacienteVinculado.nomeCompleto}
                 </h3>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-0.5">
@@ -684,7 +679,7 @@ export const RecepcaoPage: React.FC = () => {
                   <div className="w-20 h-20 rounded-3xl bg-slate-50 flex items-center justify-center mx-auto border border-slate-100">
                     <ClipboardList className="w-10 h-10 text-slate-300 stroke-[1.5]" />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-700 font-['Outfit']">
+                  <h4 className="text-sm font-bold text-slate-700 font-sans">
                     Selecione exames para iniciar o orçamento
                   </h4>
                   <p className="text-xs text-slate-400 max-w-xs mx-auto">
@@ -879,7 +874,7 @@ export const RecepcaoPage: React.FC = () => {
               <CheckCircle2 className="w-9 h-9" />
             </div>
 
-            <h3 className="text-xl font-bold text-slate-900 font-['Outfit'] text-center">
+            <h3 className="text-xl font-bold text-slate-900 font-sans text-center">
               Atendimento Aberto com Sucesso!
             </h3>
 
@@ -981,7 +976,7 @@ export const RecepcaoPage: React.FC = () => {
                   <Printer className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Outfit']">
+                  <h3 className="text-lg font-bold text-slate-900 font-sans">
                     Impressão de Etiquetas Térmicas de Tubos
                   </h3>
                   <p className="text-xs text-slate-500">

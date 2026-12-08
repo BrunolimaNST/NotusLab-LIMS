@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import api from '../services/api';
 import { 
-  BookOpen, 
   Search, 
   Clock, 
   Filter, 
@@ -89,29 +88,26 @@ export const CatalogoExamesPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">
-            <span>Tabela Geral</span>
+            <span>Catálogo de Exames</span>
             <span>•</span>
-            <span className="text-secondary font-bold">Catálogo Analítico</span>
+            <span className="text-secondary font-bold">Preparo e Tubos</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-primary font-['Outfit']">
-            Catálogo de Exames & Orientações
+          <h1 className="text-2xl sm:text-3xl font-bold text-primary font-sans tracking-tight">
+            Catálogo de Exames e Orientações
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Consulte preços base, tempos de jejum, tubos de coleta e orientações técnicas de preparo aos pacientes.
+            Consulta de valores base, jejum, tubo de coleta e orientações de preparo.
           </p>
         </div>
 
         {/* Totalizador */}
-        <div className="bg-white px-5 py-3 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-3 self-start sm:self-auto">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
-            <BookOpen className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-              Exames Cadastrados
-            </span>
-            <span className="text-xl font-bold text-slate-900">{exames.length}</span>
-          </div>
+        <div className="bg-white px-5 py-3 rounded-2xl border border-slate-200/80 shadow-sm shadow-black/5 self-start sm:self-auto">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+            Exames ativos
+          </span>
+          <span className="text-2xl font-bold text-slate-900 font-numeric tracking-tight">
+            {exames.length}
+          </span>
         </div>
       </div>
 
@@ -202,11 +198,11 @@ export const CatalogoExamesPage: React.FC = () => {
                     {/* Nome e Mnemônico */}
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary">
+                        <span className="font-numeric tracking-tight font-bold text-xs px-2 py-0.5 rounded-lg bg-primary/10 text-primary">
                           {exame.mnemonico}
                         </span>
                         {exame.codigoTUSS && (
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-[10px] text-slate-400 font-numeric tracking-tight">
                             TUSS: {exame.codigoTUSS}
                           </span>
                         )}
@@ -234,7 +230,7 @@ export const CatalogoExamesPage: React.FC = () => {
                             className="w-3.5 h-3.5 rounded-full shrink-0 shadow-2xs"
                             style={{ backgroundColor: exame.tuboColeta.corTampaHex }}
                           />
-                          <span className="font-semibold text-slate-700">
+                          <span className="font-semibold text-slate-700 font-numeric tracking-tight">
                             {exame.tuboColeta.codigo}
                           </span>
                         </div>
@@ -247,13 +243,15 @@ export const CatalogoExamesPage: React.FC = () => {
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-1.5 font-semibold text-slate-700">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
-                        <span>{exame.tempoJejumHoras > 0 ? `${exame.tempoJejumHoras} horas` : 'Dispensado'}</span>
+                        <span className={exame.tempoJejumHoras > 0 ? 'font-numeric tracking-tight' : ''}>
+                          {exame.tempoJejumHoras > 0 ? `${exame.tempoJejumHoras} horas` : 'Dispensado'}
+                        </span>
                       </div>
                     </td>
 
                     {/* Preço */}
                     <td className="py-4 px-4">
-                      <span className="font-bold text-slate-900 text-sm">
+                      <span className="font-bold text-slate-900 text-sm font-numeric tracking-tight">
                         {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(exame.precoBaseReais))}
                       </span>
                     </td>
@@ -284,10 +282,10 @@ export const CatalogoExamesPage: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-slate-200 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
-                <span className="text-[10px] font-bold text-primary px-2.5 py-0.5 rounded-lg bg-primary/10 font-mono">
+                <span className="text-[10px] font-bold text-primary px-2.5 py-0.5 rounded-lg bg-primary/10 font-numeric tracking-tight">
                   {modalExame.mnemonico}
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-1 font-['Outfit']">
+                <h3 className="text-lg font-bold text-slate-900 mt-1 font-sans">
                   {modalExame.nome}
                 </h3>
               </div>
@@ -308,11 +306,11 @@ export const CatalogoExamesPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Jejum calórico:</span>
-                  <strong className="text-slate-800">{modalExame.tempoJejumHoras} horas</strong>
+                  <strong className="text-slate-800 font-numeric tracking-tight">{modalExame.tempoJejumHoras} horas</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Prazo de laudo:</span>
-                  <strong className="text-slate-800">{modalExame.prazoDiasUteis} dia(s) útil(eis)</strong>
+                  <strong className="text-slate-800 font-numeric tracking-tight">{modalExame.prazoDiasUteis} dia(s) útil(eis)</strong>
                 </div>
               </div>
 

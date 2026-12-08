@@ -95,7 +95,7 @@ export const ProfessionSelector: React.FC<ProfessionSelectorProps> = ({
               className={`text-left px-2.5 py-2 rounded-2xl border transition-all duration-300 ease-out group cursor-pointer flex items-center justify-between gap-2 disabled:opacity-60 disabled:cursor-not-allowed ${colSpanClass} ${
                 isSelected
                   ? 'border-primary bg-primary-light/70 shadow-sm shadow-black/10 ring-2 ring-primary/20'
-                  : 'bg-white border-slate-200/90 hover:border-primary/45 hover:bg-primary-light/25 shadow-2xs hover:shadow-sm'
+                  : 'bg-white border-slate-200/80 hover:border-primary/45 hover:bg-primary-light/25 shadow-xs shadow-black/5 hover:shadow-sm'
               }`}
             >
               <div className="flex items-center gap-2 min-w-0">

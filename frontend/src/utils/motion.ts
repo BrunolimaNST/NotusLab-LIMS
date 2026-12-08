@@ -1,27 +1,29 @@
 import { Variants } from 'framer-motion';
 
+const APPLE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 /**
- * Variantes de Transição de Página (Apple HIG / Vercel style)
- * Entrada suave com Fade-In e Slide-Up sutil (16px -> 0px)
+ * Variantes de Transição de Página (Apple HIG)
+ * Entrada contida com Fade-In e deslocamento discreto (8px -> 0px)
  */
 export const pageVariants: Variants = {
   initial: {
     opacity: 0,
-    y: 16,
+    y: 8,
   },
   animate: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.45,
-      ease: [0.16, 1, 0.3, 1], // Curva cúbica suave estilo iOS/macOS
+      duration: 0.28,
+      ease: APPLE_EASE,
     },
   },
   exit: {
     opacity: 0,
-    y: -8,
+    y: -4,
     transition: {
-      duration: 0.2,
+      duration: 0.16,
       ease: 'easeIn',
     },
   },
@@ -29,9 +31,8 @@ export const pageVariants: Variants = {
 
 /**
  * Orquestrador de Cascata (Staggered Children)
- * Garante que listas e tabelas surjam item por item de forma fluida
  */
-export const staggerContainer = (staggerChildren = 0.06, delayChildren = 0.02): Variants => ({
+export const staggerContainer = (staggerChildren = 0.035, delayChildren = 0.01): Variants => ({
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
@@ -46,72 +47,70 @@ export const staggerContainer = (staggerChildren = 0.06, delayChildren = 0.02): 
  * Item individual de cascata
  */
 export const staggerItem: Variants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 8 },
   show: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.35,
-      ease: [0.16, 1, 0.3, 1],
+      duration: 0.26,
+      ease: APPLE_EASE,
     },
   },
 };
 
 /**
- * Efeito Pop com Spring elástico para Modais
+ * Transição contida para Modais (sem rebote excessivo)
  */
 export const modalSpringVariants: Variants = {
   initial: {
     opacity: 0,
-    scale: 0.94,
-    y: 16,
+    scale: 0.97,
+    y: 8,
   },
   animate: {
     opacity: 1,
     scale: 1,
     y: 0,
     transition: {
-      type: 'spring',
-      damping: 26,
-      stiffness: 340,
+      duration: 0.28,
+      ease: APPLE_EASE,
     },
   },
   exit: {
     opacity: 0,
-    scale: 0.96,
-    y: 8,
+    scale: 0.98,
+    y: 4,
     transition: {
-      duration: 0.18,
+      duration: 0.16,
       ease: 'easeOut',
     },
   },
 };
 
 /**
- * Efeito Pop elástico para Banners Críticos / Alertas de Pânico
+ * Transição responsiva para Banners Críticos / Alertas de Pânico
  */
 export const bannerSpringVariants: Variants = {
   initial: {
     opacity: 0,
-    scale: 0.96,
-    y: -14,
+    scale: 0.98,
+    y: -8,
   },
   animate: {
     opacity: 1,
     scale: 1,
     y: 0,
     transition: {
-      type: 'spring',
-      damping: 22,
-      stiffness: 300,
+      duration: 0.3,
+      ease: APPLE_EASE,
     },
   },
   exit: {
     opacity: 0,
-    scale: 0.97,
-    y: -10,
+    scale: 0.98,
+    y: -6,
     transition: {
-      duration: 0.2,
+      duration: 0.16,
       ease: 'easeOut',
     },
   },
@@ -124,10 +123,10 @@ export const backdropVariants: Variants = {
   initial: { opacity: 0 },
   animate: {
     opacity: 1,
-    transition: { duration: 0.25, ease: 'easeOut' },
+    transition: { duration: 0.22, ease: 'easeOut' },
   },
   exit: {
     opacity: 0,
-    transition: { duration: 0.2, ease: 'easeIn' },
+    transition: { duration: 0.16, ease: 'easeIn' },
   },
 };

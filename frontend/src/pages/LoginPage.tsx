@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme, TenantId } from '../contexts/ThemeContext';
 import {
@@ -38,6 +40,8 @@ import {
 
 // Tipos do Smart Login (Etapa 1: Laboratório | Etapa 2: Login Unificado de Funcionários)
 export type SmartLoginStep = 1 | 2;
+
+gsap.registerPlugin(useGSAP);
 
 const SECTOR_META: Record<
   UserRole,
@@ -87,6 +91,26 @@ export const LoginPage: React.FC = () => {
 
   const identifyReqIdRef = useRef(0);
   const passwordInputRef = useRef<HTMLInputElement | null>(null);
+  const step2Ref = useRef<HTMLDivElement | null>(null);
+
+  useGSAP(
+    () => {
+      if (currentStep !== 2 || !step2Ref.current) return;
+      gsap.fromTo(
+        '.gsap-step2-item',
+        { opacity: 0, y: 8 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.28,
+          stagger: 0.04,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        }
+      );
+    },
+    { dependencies: [currentStep], scope: step2Ref }
+  );
 
   const isVitality =
     selectedTenant === 'VITALITY' ||
@@ -564,11 +588,12 @@ export const LoginPage: React.FC = () => {
             {/* ========================================================================= */}
             {currentStep === 2 && (
               <div
+                ref={step2Ref}
                 key="step-2-unified"
-                className="animate-in fade-in slide-in-from-right space-y-3"
+                className="space-y-3"
               >
                 {/* Card Horizontal Compacto da Unidade Conectada (Apple HIG) */}
-                <div className="rounded-2xl bg-slate-50/90 backdrop-blur-md border border-slate-200/80 shadow-sm shadow-black/5 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div className="gsap-step2-item rounded-2xl bg-slate-50/90 backdrop-blur-md border border-slate-200/80 shadow-sm shadow-black/5 px-3.5 py-2.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={selectedTenant === 'CINESI' ? logoCinesi : logoVitality}
@@ -602,15 +627,15 @@ export const LoginPage: React.FC = () => {
                 </div>
 
                 {/* Título Enxuto do Login Unificado */}
-                <div>
+                <div className="gsap-step2-item">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-primary block mb-0.5 font-sans">
-                    Acesso Unificado de Colaboradores
+                    Acesso de Colaboradores
                   </span>
                   <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight font-sans">
-                    Identifique-se para acessar o terminal
+                    Entre com seu usuário
                   </h1>
                   <p className="text-xs text-slate-500 mt-0.5 leading-snug font-sans">
-                    Informe seu usuário. O setor e os conselhos permitidos são carregados automaticamente.
+                    Setor e conselhos habilitados são validados automaticamente nesta unidade.
                   </p>
                 </div>
 
@@ -623,7 +648,7 @@ export const LoginPage: React.FC = () => {
                 )}
 
                 {/* Formulário Único Fluido (Sem Mudança de Página) */}
-                <form onSubmit={handleSubmitLogin} className="space-y-3">
+                <form onSubmit={handleSubmitLogin} className="gsap-step2-item space-y-3">
                   {/* 1. Campo Nome de Usuário */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
@@ -812,10 +837,9 @@ export const LoginPage: React.FC = () => {
                 </form>
 
                 {/* Atalhos de Teste com Nomes Completos (Preenchem apenas o username) */}
-                <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 font-sans">
-                    <Sparkles className="w-3 h-3 text-primary" />
-                    <span>Usuários de teste:</span>
+                <div className="gsap-step2-item pt-2 border-t border-slate-100 space-y-1.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block font-sans">
+                    Acesso rápido:
                   </span>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {quickUsers.map((item) => (
@@ -904,7 +928,9 @@ export const LoginPage: React.FC = () => {
               {config.nome}
             </h3>
             <p className="text-sm text-slate-200 leading-relaxed font-sans">
-              Terminal operacional de atendimento e bancada técnica em conformidade com as normas CLSI e ISO 15189.
+              Recepção, triagem pré-analítica, bancada e laudos sob políticas{' '}
+              <span className="font-numeric tracking-tight font-medium text-white">CLSI H3-A6</span> e{' '}
+              <span className="font-numeric tracking-tight font-medium text-white">RDC 786/2023</span>.
             </p>
           </div>
         </div>
